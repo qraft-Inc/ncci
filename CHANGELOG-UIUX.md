@@ -116,7 +116,7 @@ Brand files go in `apps/web/src/assets/brand/`: `logo.(svg|png)`, `logo-white.(s
 
 ## Assumptions
 
-1. **No brand files were supplied.** The header and footer use a text wordmark ("NCCI" + full name in the heading font) beside an **interim SVG four-pillar mark** drawn in the pillar colours. Once `logo.*` or `circle.*` is added, the site switches to the official artwork automatically. One exception: the pillar hub's interactive circle stays as the SVG, because a flat image cannot highlight segments.
+1. **Logo (updated 2 December 2026):** the official NCCI logo, supplied by the programme lead, is now used in the header (56 px tall on phones, 64 px from 1024 px) and in the footer on its white plate (88 px). It is a stacked lockup on an opaque white plate, so no reversed version is needed on deep green. Its small "National Care for Caretakers Initiative" line cannot be read at header size; the image's alt text carries the full name, and the tagline stays as text beside the logo on wide screens. I trimmed surplus white margin (keeping 6 % clear space) and changed nothing else. Astro serves it as WebP at 1x and 2x. The **four-pillar circle** is still the interim SVG until the official artwork is supplied, and the favicon is still the interim four-pillar mark because the wide logo is unreadable at 16–32 px.
 2. **Segment order** of the interim circle is I top-left, II top-right, III bottom-right, IV bottom-left. Please check this against the official circle.
 3. **Tokens and styles live where the monorepo needs them.** `tokens.css` is in `packages/design-tokens` (shared with the future platform), not in the website folder, and the brief's `assets/brand/` is `apps/web/src/assets/brand/` so Astro can optimise the images.
 4. **The desktop navigation bar appears from 1240 px.** BRAND §6.1 allows collapsing at ≤ 1100 px. Eight items plus the wordmark and tagline do not fit cleanly below 1240 px, so smaller screens get the Menu button.
@@ -160,7 +160,7 @@ The "before" accessibility failures were `aria-hidden-focus` (the checkbox menu)
 
 ## Open questions
 
-1. **Brand files (Q-12):** please send the logo (dark and reversed), the four-pillar circle and, if authorised, the partners file. Is the interim circle's segment order correct?
+1. **Brand files (Q-12):** logo received and in use. Please send the official four-pillar circle and, if authorised, the partners file. Is there a square or icon version of the logo for the favicon? Is the interim circle's segment order correct?
 2. **Content for the unbuilt pages** (About, How It Works, For Institutions, Resources, Directory, Knowledge Hub, Learning Academy, Beyond Training, Contact). The layouts and components are ready; I need the approved text from the Concept Note (backlog E1-04).
 3. **Contact:** should the contact route be a direct-details page for now (email and phone you approve), or wait for the platform intake form (E1-05)?
 4. **Photography:** who will commission consented photos for the six slots above?

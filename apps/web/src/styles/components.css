@@ -66,8 +66,34 @@
 }
 
 .brand__logo {
-  height: 40px;
+  height: 56px;
   width: auto;
+}
+
+/* Official logo (white plate artwork): tagline sits beside it on wide screens */
+.brand__tagline--beside {
+  max-width: 13rem;
+  padding-left: var(--sp-4);
+  border-left: 1px solid var(--ncci-line);
+  line-height: 1.35;
+}
+
+@media (min-width: 1024px) {
+  .brand__logo {
+    height: 64px;
+  }
+}
+
+.logo-plate {
+  display: inline-block;
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-md);
+  background: var(--ncci-white);
+}
+
+.brand__logo--footer,
+.logo-plate .brand__logo--footer {
+  height: 88px;
 }
 
 .brand__text {

@@ -85,3 +85,10 @@
     --gutter: 16px;
   }
 }
+
+/* Taller header on wide screens to fit the official logo at 64 px */
+@media (min-width: 1024px) {
+  :root {
+    --header-h: 80px;
+  }
+}

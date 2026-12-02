@@ -117,4 +117,4 @@ Older documents (S2–S9) are reference material. Where they conflict with S1 or
 | Q-09 | Which hospital KPIs, and when? (R5.) | M&E lead | R5 |
 | Q-10 | Who edits public content after launch? (Affects R2 CMS.) | Programme lead | R2 |
 | Q-11 | For Mbarara: who presents, on what device, with or without internet, and to which audience (leadership only, or also staff)? | Programme lead | 9 Dec 2026 |
-| Q-12 | Is there an approved NCCI logo and brand asset set? The site currently uses a text monogram "NC". | Programme lead | Mbarara |
+| Q-12 | Is there an approved NCCI logo and brand asset set? The site currently uses a text monogram "NC". **Partly answered, 2 December 2026:** the programme lead supplied the official NCCI logo (stacked lockup on a white plate), now in `apps/web/src/assets/brand/logo.png`. Still needed: the official four-pillar circle, a reversed (white) logo if one exists, and any authorised partner files. | Programme lead | Mbarara |

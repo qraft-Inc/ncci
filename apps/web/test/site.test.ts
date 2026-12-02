@@ -156,6 +156,18 @@ describe("brand governance rules (docs/BRAND.md §9, §10)", () => {
     }
   });
 
+  it("uses the official NCCI logo, self-hosted and labelled with the full name, in header and footer", () => {
+    for (const { f, s } of pages) {
+      const logos = s.match(/<img[^>]*class="brand__logo[^"]*"[^>]*>/g) ?? [];
+      expect(logos.length, f).toBe(2);
+      for (const img of logos) {
+        expect(img, f).toContain('alt="National Care for Caretakers Initiative"');
+        expect(img, f).toMatch(/src="\/_astro\/logo\.[^"]+\.webp"/);
+        expect(img, f).toMatch(/width="\d+" height="\d+"/);
+      }
+    }
+  });
+
   it("does not use the old \"NC\" monogram as the brand", () => {
     for (const { f, s } of pages) expect(s, f).not.toMatch(/>\s*NC\s*</);
   });
