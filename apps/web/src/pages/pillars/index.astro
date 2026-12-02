@@ -1,0 +1,62 @@
+---
+/**
+ * Pillar hub. All copy comes from @ncci/config (Final Master Concept Note) and
+ * from the existing home-page text; no new programme wording.
+ */
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Callout from "../../components/Callout.astro";
+import Icon from "../../components/Icon.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import PillarCircle from "../../components/PillarCircle.astro";
+import { pillarIcons } from "../../lib/icons";
+import { pillars } from "@ncci/config";
+---
+
+<BaseLayout
+  title="The Four Pillars"
+  description="NCCI's four operational pillars: Wellbeing & Mental Resilience; Decent Work & Social Protection; Socio-Economic Wellbeing & Security; and Professional Growth, Leadership & Innovation."
+>
+  <PageHeader
+    title="The four operational pillars"
+    lead="Every participating institution works across the same four pillars. Priorities follow each institution's own assessment; Pillar I is the recommended starting point."
+    crumbs={[{ label: "Home", href: "/" }, { label: "The Four Pillars" }]}
+  />
+
+  <section class="section" aria-label="The four pillars">
+    <div class="container pillar-hub">
+      <div class="pillar-hub__circle">
+        <PillarCircle mode="interactive" />
+      </div>
+
+      <ul class="grid grid--2" role="list">
+        {pillars.map((pillar) => (
+          <li class="card card--accent card--link" data-pillar={pillar.number} data-p={pillar.number}>
+            <div class="card__head">
+              <span class="badge-num" aria-hidden="true">{pillar.numeral}</span>
+              <span class="card__icon"><Icon name={pillarIcons[pillar.code]} size="lg" /></span>
+            </div>
+            <p class="eyebrow">Pillar {pillar.numeral}</p>
+            <h2 class="card__title">
+              <a href={`/pillars/${pillar.slug}/`} class="card__link">{pillar.name}</a>
+            </h2>
+            <p>{pillar.coreResponse}</p>
+            <p class="card__foot" aria-hidden="true">
+              <span class="card__more">Read more <Icon name="ArrowRight" size="sm" /></span>
+            </p>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="container mt-12">
+      <Callout variant="governance">
+        <p>
+          A cross-cutting healthcare technology and digital health workstream
+          &mdash; technology readiness, biomedical equipment uptime and
+          maintenance, digital workflows and digital skills &mdash; runs
+          alongside all four pillars. It is not a fifth pillar.
+        </p>
+      </Callout>
+    </div>
+  </section>
+</BaseLayout>

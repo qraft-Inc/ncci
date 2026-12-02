@@ -1,0 +1,63 @@
+---
+/**
+ * Digital Ecosystem: Systems A, B and C as cards with one structure (BRAND §11).
+ * Content comes from @ncci/config and the existing home-page text. Systems never
+ * use pillar colours (BRAND §3.2, §9.4).
+ */
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Callout from "../components/Callout.astro";
+import Icon from "../components/Icon.astro";
+import PageHeader from "../components/PageHeader.astro";
+import { systemIcons } from "../lib/icons";
+import { digitalSystems } from "@ncci/config";
+
+const previewSystems = new Set(["B", "C"]);
+---
+
+<BaseLayout
+  title="Digital Ecosystem"
+  description="NCCI's three digital systems — Monitoring & Assessment, the Learning Academy and the Knowledge & Documentation Hub — support the four pillars; they are not additional pillars."
+>
+  <PageHeader
+    title="Three digital systems that enable the pillars"
+    lead="The digital systems support the pillars; they are not additional pillars. A shared institutional identifier connects them without exposing confidential individual responses."
+    crumbs={[{ label: "Home", href: "/" }, { label: "Digital Ecosystem" }]}
+  />
+
+  <section class="section" aria-label="The three digital systems">
+    <div class="container">
+      <ul class="grid grid--3" role="list">
+        {digitalSystems.map((system) => (
+          <li class="card card--system" id={`system-${system.code.toLowerCase()}`}>
+            <div class="card__head">
+              <span class="badge-letter" aria-hidden="true">{system.code}</span>
+              {previewSystems.has(system.code) ? (
+                <span class="chip chip--preview">Preview</span>
+              ) : (
+                <span class="card__icon"><Icon name={systemIcons[system.code]} size="lg" /></span>
+              )}
+            </div>
+            <p class="eyebrow">System {system.code}</p>
+            <h2 class="card__title">{system.name}</h2>
+            <ul>
+              {system.responsibilities.map((r) => <li>{r}</li>)}
+            </ul>
+          </li>
+        ))}
+      </ul>
+      <p class="small muted mt-6">
+        Online services will operate under nccipartners.com. No live service
+        availability is implied until each system is launched.
+      </p>
+
+      <Callout variant="confidential" label="Your answers stay confidential" class="mt-8">
+        <p>
+          Workforce assessments are anonymous. Institutions see only
+          aggregated results, small groups are never shown, and
+          participation data is never used for disciplinary or employment
+          decisions.
+        </p>
+      </Callout>
+    </div>
+  </section>
+</BaseLayout>

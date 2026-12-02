@@ -1,0 +1,151 @@
+---
+/**
+ * One page per pillar, themed in its pillar colour (BRAND §3.2) via data-pillar.
+ * Content comes only from @ncci/config (Final Master Concept Note §1, §4–§7).
+ * Section headings are UI labels, listed in CHANGELOG-UIUX.md.
+ */
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Callout from "../../components/Callout.astro";
+import Icon from "../../components/Icon.astro";
+import ImageSlot from "../../components/ImageSlot.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import { pillarIcons, systemIcons } from "../../lib/icons";
+import { imageSlots } from "../../lib/images";
+import { digitalSystems, pillars, type Pillar } from "@ncci/config";
+
+export function getStaticPaths() {
+  return pillars.map((pillar) => ({ params: { slug: pillar.slug }, props: { pillar } }));
+}
+
+interface Props {
+  pillar: Pillar;
+}
+
+const { pillar } = Astro.props;
+const index = pillars.findIndex((p) => p.code === pillar.code);
+const prev = pillars[index - 1];
+const next = pillars[index + 1];
+const slot = imageSlots[`pillar${pillar.code}` as keyof typeof imageSlots];
+---
+
+<BaseLayout title={`Pillar ${pillar.numeral}: ${pillar.name}`} description={pillar.objective} pillar={pillar.number}>
+  <PageHeader
+    title={pillar.name}
+    lead={pillar.coreResponse}
+    eyebrow={`Pillar ${pillar.numeral}`}
+    pillar
+    crumbs={[{ label: "Home", href: "/" }, { label: "The Four Pillars", href: "/pillars/" }, { label: pillar.name }]}
+  >
+    <span slot="badge" class="badge-num" aria-hidden="true">{pillar.numeral}</span>
+  </PageHeader>
+
+  <section class="section" aria-labelledby="objective-title">
+    <div class="container split">
+      <div class="prose">
+        <h2 id="objective-title">Objective</h2>
+        <p class="lead">{pillar.objective}</p>
+      </div>
+      <div class="stack">
+        <ImageSlot slot={slot} alt={`Healthcare workers taking part in ${pillar.name} activities at a Ugandan health facility`} sizes="(max-width: 1023px) 100vw, 560px" />
+        <div class="card card--accent">
+          <span class="card__icon"><Icon name={pillarIcons[pillar.code]} size="lg" /></span>
+          <p class="eyebrow">Pillar {pillar.numeral}</p>
+          <p class="card__title">{pillar.name}</p>
+          <p>{pillar.coreResponse}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tint" aria-labelledby="areas-title">
+    <div class="container">
+      <div class="section-head">
+        <div><h2 id="areas-title">Intervention areas</h2></div>
+      </div>
+      <ul class="area-list" role="list">
+        {pillar.interventionAreas.map((area) => (
+          <li>
+            <Icon name="Check" size="sm" />
+            <span>{area}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="themes-title">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2 id="themes-title">Proposed learning themes</h2>
+          <p class="muted">Proposed themes only; approved course content is developed separately.</p>
+        </div>
+      </div>
+      <ul class="chip-list" role="list">
+        {pillar.proposedLearningThemes.map((t) => <li class="chip chip--outline">{t}</li>)}
+      </ul>
+
+      {pillar.code === "P1" && (
+        <Callout variant="confidential" label="Confidential and voluntary" class="mt-8">
+          <p>
+            Workforce assessments are anonymous. Institutions see only
+            aggregated results, small groups are never shown, and
+            participation data is never used for disciplinary or employment
+            decisions.
+          </p>
+        </Callout>
+      )}
+    </div>
+  </section>
+
+  <section class="section section--tint" aria-labelledby="systems-title">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2 id="systems-title">Related digital systems</h2>
+          <p>
+            The digital systems support the pillars; they are not additional
+            pillars.
+          </p>
+        </div>
+      </div>
+      <ul class="grid grid--3" role="list">
+        {digitalSystems.map((system) => (
+          <li class="card card--system card--link">
+            <div class="card__head">
+              <span class="badge-letter" aria-hidden="true">{system.code}</span>
+              <span class="card__icon"><Icon name={systemIcons[system.code]} size="lg" /></span>
+            </div>
+            <h3 class="card__title card__title--sm">
+              <a href={`/ecosystem/#system-${system.code.toLowerCase()}`} class="card__link">
+                System {system.code}: {system.name}
+              </a>
+            </h3>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <nav class="section section--compact" aria-label="Other pillars">
+    <div class="container pager">
+      {prev ? (
+        <a href={`/pillars/${prev.slug}/`} data-pillar={prev.number}>
+          <span class="pager__label">Previous pillar</span>
+          Pillar {prev.numeral}: {prev.name}
+        </a>
+      ) : <span />}
+      {next ? (
+        <a href={`/pillars/${next.slug}/`} class="pager__next" data-pillar={next.number}>
+          <span class="pager__label">Next pillar</span>
+          Pillar {next.numeral}: {next.name}
+        </a>
+      ) : (
+        <a href="/pillars/" class="pager__next">
+          <span class="pager__label">Overview</span>
+          All four pillars
+        </a>
+      )}
+    </div>
+  </nav>
+</BaseLayout>
