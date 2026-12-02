@@ -168,6 +168,23 @@ describe("brand governance rules (docs/BRAND.md §9, §10)", () => {
     }
   });
 
+  it("publishes the Master Concept Note on the Resources page, self-hosted and unmodified (D-37)", async () => {
+    const { programmeDocuments } = await import("../src/lib/resources.ts");
+    const { createHash } = await import("node:crypto");
+    const resources = page("dist/resources/index.html").s;
+    expect(resources).toContain("No professional advice");
+    for (const doc of programmeDocuments) {
+      expect(resources).toContain(`href="${doc.href}"`);
+      const file = join(DIST, ...doc.href.split("/").filter(Boolean));
+      const bytes = readFileSync(file);
+      expect(bytes.subarray(0, 5).toString()).toBe("%PDF-");
+      expect(bytes.length).toBe(doc.bytes);
+      expect(createHash("sha256").update(bytes).digest("hex")).toBe(doc.sha256);
+      for (const n of doc.notices) expect(resources).toContain(n);
+    }
+    for (const { f, s } of pages) expect(s, f).not.toMatch(/imagekit\.io/);
+  });
+
   it("does not use the old \"NC\" monogram as the brand", () => {
     for (const { f, s } of pages) expect(s, f).not.toMatch(/>\s*NC\s*</);
   });

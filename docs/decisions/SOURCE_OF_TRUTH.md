@@ -63,6 +63,7 @@
 | OUT-06 | National vacancy figure on the website needs re-verification against the latest MoH HRH audit (S6 note). | Programme team | Shown with source and "to be re-verified" note. |
 | OUT-07 | Facility names and designations unverified (S1 §13). | Programme team | Candidate register marks each as "to verify". |
 | OUT-08 | Original Master Development Brief text unavailable (Q-01). | Programme lead | Requirements gaps listed in Q-01. |
+| OUT-09 | The four-pillar graphic printed on every page of the published Master Concept Note PDF (D-37) labels Pillar II "Protection & Sustainable Work" (superseded, SUP) and shows a ₹ sign in the Pillar III icon. The document text uses the approved name. | Programme lead | Published as supplied (D-37). The website and code always use SOT-01 names; replace the PDF when a corrected version exists. |
 
 ## 4. Change procedure
 

@@ -1,0 +1,84 @@
+---
+/**
+ * Resources: published programme documents (BRAND §11). Documents and their
+ * descriptions come from src/lib/resources.ts. Carries the no-advice
+ * disclaimer required on Resources pages (BRAND §9.7).
+ */
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Callout from "../components/Callout.astro";
+import Icon from "../components/Icon.astro";
+import PageHeader from "../components/PageHeader.astro";
+import { programmeDocuments, sizeLabel } from "../lib/resources";
+---
+
+<BaseLayout
+  title="Resources"
+  description="Programme documents from the National Care for Caretakers Initiative (NCCI), including the NCCI Master Concept Note (December 2026)."
+>
+  <PageHeader
+    title="Resources"
+    lead="Programme documents from the National Care for Caretakers Initiative."
+    crumbs={[{ label: "Home", href: "/" }, { label: "Resources" }]}
+  />
+
+  <section class="section" aria-labelledby="docs-title">
+    <div class="container stack">
+      <h2 id="docs-title">Programme documents</h2>
+
+      <ul class="doc-list" role="list">
+        {programmeDocuments.map((doc) => (
+          <li class="card doc-card" id={doc.id}>
+            <div class="doc-card__main">
+              <span class="doc-card__icon"><Icon name="FileText" size="lg" /></span>
+              <div class="stack doc-card__body">
+                <p class="eyebrow">{doc.status} &middot; {doc.date}</p>
+                <h3 class="card__title">{doc.title}</h3>
+                <p>{doc.description}</p>
+                <dl class="doc-meta">
+                  <div><dt>Format</dt><dd>{doc.format}</dd></div>
+                  <div><dt>Pages</dt><dd>{doc.pages}</dd></div>
+                  <div><dt>Size</dt><dd>{sizeLabel(doc.bytes)}</dd></div>
+                  <div><dt>Date</dt><dd>{doc.date}</dd></div>
+                </dl>
+                <div class="btn-row">
+                  <a class="btn btn--primary" href={doc.href} type="application/pdf">
+                    <Icon name="FileText" size="sm" />
+                    Open the {doc.title} <span class="sr-only">({doc.format}, {sizeLabel(doc.bytes)})</span>
+                  </a>
+                  <a class="btn btn--secondary" href={doc.href} download type="application/pdf">
+                    <Icon name="Download" size="sm" />
+                    Download <span class="sr-only">the {doc.title}</span> ({doc.format}, {sizeLabel(doc.bytes)})
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            {doc.contents && (
+              <details class="doc-contents">
+                <summary>
+                  <Icon name="ChevronDown" size="sm" />
+                  Contents ({doc.contents.length} sections)
+                </summary>
+                <ol>
+                  {doc.contents.map((c) => <li>{c}</li>)}
+                </ol>
+              </details>
+            )}
+
+            <Callout variant="governance">
+              {doc.notices.map((n) => <p>{n}</p>)}
+            </Callout>
+          </li>
+        ))}
+      </ul>
+
+      <Callout variant="warning" label="No professional advice">
+        <p>
+          NCCI does not provide medical, psychological, legal or financial
+          advice. The programme trains, convenes and refers; it does not
+          diagnose, treat, certify or assess fitness to practise.
+        </p>
+      </Callout>
+    </div>
+  </section>
+</BaseLayout>
