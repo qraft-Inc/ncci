@@ -58,3 +58,34 @@ describe("built public website", () => {
     for (const { s } of html) expect(s).not.toContain('aria-label="Institutional partners"');
   });
 });
+
+describe("Netlify hosting (D-35)", () => {
+  const ROOT = join(import.meta.dirname, "..", "..", "..");
+  const toml = readFileSync(join(ROOT, "netlify.toml"), "utf8");
+  const html = existsSync(DIST) ? files(DIST, [".html"]).map((f) => readFileSync(f, "utf8")) : [];
+
+  it("publishes the website build from the repository root", () => {
+    expect(toml).toMatch(/command = "npm run build:web"/);
+    expect(toml).toMatch(/publish = "apps\/web\/dist"/);
+  });
+
+  it("serves a branded 404 page for pages still being prepared", () => {
+    expect(existsSync(join(DIST, "404.html"))).toBe(true);
+  });
+
+  it("uses a same-origin Content-Security-Policy with no third-party hosts", () => {
+    const csp = toml.match(/Content-Security-Policy = "([^"]+)"/)?.[1] ?? "";
+    expect(csp).toContain("default-src 'self'");
+    expect(csp).toContain("frame-ancestors 'none'");
+    expect(csp).not.toMatch(/https?:|unsafe-inline|unsafe-eval|\*/);
+  });
+
+  it("has no inline scripts, styles or event handlers that the CSP would block", () => {
+    for (const s of html) {
+      expect(s).not.toMatch(/<script(?![^>]*\bsrc=)[^>]*>/);
+      expect(s).not.toMatch(/<style[\s>]/);
+      expect(s).not.toMatch(/\sstyle="/);
+      expect(s).not.toMatch(/\son[a-z]+="/);
+    }
+  });
+});

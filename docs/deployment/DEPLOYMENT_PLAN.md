@@ -94,6 +94,8 @@ Note: the public website is static and holds no personal data, so it could be pu
 
 ## Additions in v0.2
 
+- **Public website on Netlify (D-35):** the static site in `apps/web` is hosted on Netlify. `netlify.toml` at the repository root builds with `npm run build:web` on Node 22 and publishes `apps/web/dist`. It sets security headers (a same-origin CSP, HSTS, `frame-ancestors 'none'`) and redirects the legacy Pillar II slug. Netlify deploys `main` as production. Pull requests get Netlify deploy previews if they are enabled in the Netlify UI. Keep Netlify Analytics, form detection and snippet injection **off** (no trackers, rule 13). This covers only the website; everything else in this plan is unchanged.
+
 - **Environments:** `local`, `ci`, `demo`, `staging`, `production`. **`demo`** is the Mbarara demonstration (M0) on the presenter's laptop. It holds synthetic data only (DB trigger), works offline and is used only by the presenter. Demo-mode sign-in is available only if D-30 is approved, and the setup is ready by 14 December 2026 (D-33 pending). Staging is synthetic-only and access-restricted, and is provisioned only when approved.
 - **Domain map (ADR-006):** `nccipartners.com`, `assess.`, `admin.`, `learn.`, `auth.` (Keycloak), and `api.` only if needed. ODK Central, n8n, the CMS admin, the database and object storage are never publicly exposed. Only the survey paths are proxied through `assess.`. The legacy `ncci-uganda.org` domain is not used.
 - **Node.js:** Astro 7.4.x (patched for a security advisory) requires Node ≥ 22.23.4. `.nvmrc` pins 22.23. On machines with older Node, use `npm run build:web:npx-node`, which runs a project-local Node through npx and changes nothing system-wide.

@@ -24,6 +24,12 @@
 | E0-12 | CI workflow | implemented | `.github/workflows/ci.yml` | First run on the first push |
 | E0-13 | CLAUDE.md, AGENTS.md, this register | implemented | — | — |
 
+## Hosting
+
+| ID | Feature | Status | Evidence | Notes |
+|---|---|---|---|---|
+| H-01 | Netlify configuration for the public website (D-35): build, security headers, legacy redirect, branded 404 page | tested | `netlify.toml`; `apps/web/test/site.test.ts` (Netlify hosting) | **Deployed** once the programme team connects the repository in Netlify. Menu pages not yet built show the "being prepared" 404 page. |
+
 ## Sprint 1 — Mbarara demonstration (M0)
 
 | ID | Feature | Status |

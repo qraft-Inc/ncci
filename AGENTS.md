@@ -66,7 +66,7 @@ docs/                     product, architecture, security, deployment, decisions
    - Real pilot candidates live only in the candidate register, which never holds statistics.
    - Never attach a figure to a real hospital.
 3. **Real workforce data collection stays disabled.** The database refuses it unless gates G1–G10 are passed, the environment is production and the policy is enabled. Engineering approval is not authorisation to process personal data.
-4. **No deployment, no external communications, no destructive infrastructure operations.** Do not deploy to production, change DNS or provision infrastructure. Do not send real email or messages without approval.
+4. **No deployment, no external communications, no destructive infrastructure operations.** The one exception is the static public website, which Netlify deploys from `main` (D-35, `netlify.toml`). Anything merged to `main` goes live on the website. Do not deploy the platform or other services, change DNS or provision infrastructure. Do not send real email or messages without approval.
 5. **Anonymity by construction.** In `assess` or `analytics`, never add a column, form field, log field or export field for:
    - name, phone, email, staff or national ID
    - exact age or date of birth, salary
