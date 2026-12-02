@@ -1,0 +1,302 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Button from "../components/Button.astro";
+import Callout from "../components/Callout.astro";
+import StatusTag from "../components/StatusTag.astro";
+import {
+  branding,
+  defaultDeliveryPackages,
+  digitalSystems,
+  institutionTypes,
+  operatingCycle,
+  pillars,
+} from "@ncci/config";
+
+const learningPackages = defaultDeliveryPackages.filter((p) => p.kind === "learning_package" && p.active);
+const otherComponents = defaultDeliveryPackages.filter((p) => p.kind !== "learning_package" && p.active);
+const pilotLevels = institutionTypes.filter((t) => ["NRH", "RRH", "GH", "HC4", "HC3"].includes(t.code));
+---
+
+<BaseLayout
+  title={branding.programmeName}
+  description="NCCI is a proposed five-year, technology-enabled programme to strengthen the wellbeing, safety, welfare, professional development and leadership of Uganda's healthcare workforce, beginning with a pilot across different levels of the health system."
+  bareTitle
+>
+  <!-- Hero -->
+  <section class="border-b border-rule bg-tint-2">
+    <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
+      <p class="text-xs font-semibold uppercase tracking-wide text-teal">
+        {branding.status} &middot; Pilot-first implementation
+      </p>
+      <h1 class="mt-3 max-w-3xl font-serif text-3xl font-semibold text-navy sm:text-4xl lg:text-5xl">
+        {branding.programmeName}
+      </h1>
+      <p class="mt-3 font-serif text-lg italic text-teal">{branding.tagline}</p>
+      <p class="mt-5 max-w-2xl text-lg leading-relaxed text-ink">
+        A coordinated approach to strengthening the wellbeing, safety,
+        welfare, professional development and leadership of Uganda's
+        healthcare workforce. NCCI combines four operational pillars with
+        three digital systems, and complements existing health-sector
+        structures rather than creating a parallel system.
+      </p>
+
+      <dl class="mt-8 grid max-w-2xl grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
+        <div>
+          <dt class="text-xs uppercase tracking-wide text-muted">Duration</dt>
+          <dd class="mt-1 font-serif text-lg font-semibold text-navy">Five years</dd>
+        </div>
+        <div>
+          <dt class="text-xs uppercase tracking-wide text-muted">Approach</dt>
+          <dd class="mt-1 font-serif text-lg font-semibold text-navy">Pilot&#8209;first</dd>
+        </div>
+        <div>
+          <dt class="text-xs uppercase tracking-wide text-muted">Operational pillars</dt>
+          <dd class="mt-1 font-serif text-lg font-semibold text-navy">{pillars.length}</dd>
+        </div>
+        <div>
+          <dt class="text-xs uppercase tracking-wide text-muted">Digital systems</dt>
+          <dd class="mt-1 font-serif text-lg font-semibold text-navy">{digitalSystems.length}</dd>
+        </div>
+      </dl>
+
+      <div class="mt-9 flex flex-wrap gap-3">
+        <Button href="/for-facilities/" variant="primary">For institutional leadership</Button>
+        <Button href="/ecosystem/" variant="secondary">See the digital ecosystem</Button>
+      </div>
+
+      <p class="mt-5 text-xs text-muted">
+        Institutional roles, pilot sites, funding and the use of any
+        government branding are <StatusTag label="subject to the relevant authorisations" />.
+        No funding commitment or government endorsement is assumed &mdash; see
+        <a href="/about/#governance" class="underline underline-offset-2 hover:text-teal">governance</a>.
+      </p>
+    </div>
+  </section>
+
+  <!-- The problem, briefly -->
+  <section class="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+    <div class="grid gap-10 lg:grid-cols-[1fr_1fr]">
+      <div>
+        <h2 class="font-serif text-2xl font-semibold text-navy">The problem in brief</h2>
+        <p class="mt-4 text-ink leading-relaxed">
+          Healthcare workers operate in demanding environments where
+          workload, staffing, safety, rest, financial pressure, professional
+          relationships and leadership interact. These factors can affect
+          wellbeing, attendance, retention and service continuity.
+        </p>
+        <p class="mt-4 text-ink leading-relaxed">
+          Workforce support is often fragmented across HR, occupational
+          health, staff welfare, training and supervision. A facility may
+          identify a problem without a practical action plan, budget,
+          accountable owner or follow-up. NCCI proposes to connect these
+          functions through a common assessment and improvement cycle.
+        </p>
+        <p class="mt-3 text-xs text-muted">
+          The scale of these challenges across Uganda's facilities will be
+          established through evidence rather than assumed to be uniform.
+        </p>
+        <a href="/about/#problem" class="mt-4 inline-block text-sm font-semibold text-teal hover:underline">
+          Read the full problem statement &rarr;
+        </a>
+      </div>
+
+      <Callout label="The continuous improvement cycle">
+        <ol class="mt-2 flex flex-wrap gap-x-2 gap-y-1 text-base leading-relaxed">
+          {operatingCycle.map((stage, i) => (
+            <li class="whitespace-nowrap">
+              <span class="font-semibold text-navy">{stage}</span>{i < operatingCycle.length - 1 && <span aria-hidden="true"> &rarr;</span>}
+            </li>
+          ))}
+        </ol>
+        <p class="mt-3 text-sm">
+          Training is complemented by institutional action: learning alone
+          cannot resolve structural workforce problems.
+        </p>
+      </Callout>
+    </div>
+  </section>
+
+  <!-- Four pillars -->
+  <section class="border-t border-rule bg-tint-2">
+    <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h2 class="font-serif text-2xl font-semibold text-navy">The four operational pillars</h2>
+          <p class="mt-2 max-w-2xl text-ink">
+            Every participating institution works across the same four
+            pillars. Priorities follow each institution's own assessment;
+            Pillar I is the recommended starting point.
+          </p>
+        </div>
+        <a href="/pillars/" class="text-sm font-semibold text-teal hover:underline">
+          View all four pillars &rarr;
+        </a>
+      </div>
+
+      <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {pillars.map((pillar) => (
+          <a
+            href={`/pillars/${pillar.slug}/`}
+            class="flex flex-col rounded-sm border border-rule bg-white p-5 transition-colors hover:border-teal"
+          >
+            <span class="text-xs font-semibold uppercase tracking-wide text-teal">
+              Pillar {pillar.numeral}
+            </span>
+            <span class="mt-2 font-serif text-lg font-semibold leading-snug text-navy">
+              {pillar.name}
+            </span>
+            <span class="mt-2 text-sm text-ink">{pillar.coreResponse}</span>
+          </a>
+        ))}
+      </div>
+
+      <p class="mt-6 max-w-3xl text-sm text-muted">
+        A cross-cutting healthcare technology and digital health workstream
+        &mdash; technology readiness, biomedical equipment uptime and
+        maintenance, digital workflows and digital skills &mdash; runs
+        alongside all four pillars. It is not a fifth pillar.
+      </p>
+    </div>
+  </section>
+
+  <!-- Digital ecosystem -->
+  <section class="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+    <h2 class="font-serif text-2xl font-semibold text-navy">Three digital systems that enable the pillars</h2>
+    <p class="mt-3 max-w-3xl text-ink leading-relaxed">
+      The digital systems support the pillars; they are not additional
+      pillars. A shared institutional identifier connects them without
+      exposing confidential individual responses.
+    </p>
+    <div class="mt-8 grid gap-4 md:grid-cols-3">
+      {digitalSystems.map((system) => (
+        <div class="flex flex-col rounded-sm border border-rule p-5">
+          <span class="text-xs font-semibold uppercase tracking-wide text-teal">System {system.code}</span>
+          <h3 class="mt-2 font-serif text-lg font-semibold text-navy">{system.name}</h3>
+          <ul class="mt-3 space-y-1 text-sm text-ink">
+            {system.responsibilities.slice(0, 4).map((r) => <li>{r}</li>)}
+          </ul>
+        </div>
+      ))}
+    </div>
+    <p class="mt-4 text-xs text-muted">
+      Online services will operate under nccipartners.com. No live service
+      availability is implied until each system is launched.
+    </p>
+    <a href="/ecosystem/" class="mt-4 inline-block text-sm font-semibold text-teal hover:underline">
+      Explore the digital ecosystem &rarr;
+    </a>
+  </section>
+
+  <!-- How participation works -->
+  <section class="border-t border-rule bg-tint-2">
+    <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+      <h2 class="font-serif text-2xl font-semibold text-navy">Flexible delivery that protects services</h2>
+      <p class="mt-4 max-w-3xl text-ink leading-relaxed">
+        Institutions plan activities within their approved budgets, choosing
+        from flexible learning packages delivered in rotating cohorts or
+        shifts, so services continue while staff take part.
+      </p>
+
+      <div class="mt-8 overflow-x-auto">
+        <table class="w-full min-w-[520px] border-collapse text-left text-sm">
+          <caption class="sr-only">Indicative learning packages</caption>
+          <thead>
+            <tr class="bg-navy text-white">
+              <th scope="col" class="px-4 py-3 font-semibold">Package</th>
+              <th scope="col" class="px-4 py-3 font-semibold">Indicative use</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-rule bg-white">
+            {learningPackages.map((p) => (
+              <tr>
+                <th scope="row" class="px-4 py-3 font-semibold text-navy">{p.name}</th>
+                <td class="px-4 py-3">{p.indicativeUse}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <ul class="mt-6 grid gap-3 text-sm text-ink sm:grid-cols-2">
+        {otherComponents.map((c) => (
+          <li class="border-l-2 border-teal pl-3">
+            <span class="font-semibold text-navy">{c.name}.</span> {c.indicativeUse}
+          </li>
+        ))}
+      </ul>
+      <p class="mt-4 text-xs text-muted">
+        Packages are configured with each institution according to its type,
+        workforce, resources, approved scope and needs. Infrastructure and
+        welfare reforms need separate timelines beyond workshop days.
+      </p>
+
+      <a href="/how-it-works/" class="mt-5 inline-block text-sm font-semibold text-teal hover:underline">
+        See how it works &rarr;
+      </a>
+    </div>
+  </section>
+
+  <!-- Pilot -->
+  <section class="border-t border-rule bg-navy text-white">
+    <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+      <h2 class="font-serif text-2xl font-semibold text-white">A pilot across levels of the health system</h2>
+      <p class="mt-4 max-w-3xl leading-relaxed text-white/90">
+        The proposed pilot spans different facility levels and geographic
+        contexts, to test feasibility, acceptability, cost and outcomes
+        where conditions differ &mdash; not only where they are favourable.
+      </p>
+      <div class="mt-8 grid grid-cols-2 gap-6 sm:grid-cols-5">
+        {pilotLevels.map((level) => (
+          <div class="border-l-2 border-gold pl-3">
+            <p class="text-sm text-white/80">{level.name}</p>
+          </div>
+        ))}
+      </div>
+      <p class="mt-8 text-sm text-white/80">
+        Sites are candidates, not confirmed participants. Official names,
+        jurisdiction, leadership approval and readiness are verified before
+        any invitation. See the
+        <a href="/about/#pilot" class="underline underline-offset-2 hover:text-gold">pilot design</a>.
+      </p>
+    </div>
+  </section>
+
+  <!-- Two primary routes -->
+  <section class="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+    <h2 class="sr-only">Primary routes into NCCI</h2>
+    <div class="grid gap-6 md:grid-cols-2">
+      <div class="flex flex-col justify-between rounded-sm border border-rule p-7">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wide text-teal">For institutional leadership</p>
+          <h3 class="mt-2 font-serif text-xl font-semibold text-navy">Explore participation</h3>
+          <p class="mt-3 text-sm leading-relaxed text-ink">
+            Understand the participation journey &mdash; leadership
+            orientation, readiness assessment, a confidential workforce
+            baseline, findings and an institutional action plan. Participation
+            is voluntary and subject to your institution's own approval and
+            procurement procedures.
+          </p>
+        </div>
+        <Button href="/for-facilities/" variant="primary" class="mt-6 self-start">
+          View the participation journey
+        </Button>
+      </div>
+
+      <div class="flex flex-col justify-between rounded-sm border border-rule p-7">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wide text-teal">For healthcare workers</p>
+          <h3 class="mt-2 font-serif text-xl font-semibold text-navy">Your answers stay confidential</h3>
+          <p class="mt-3 text-sm leading-relaxed text-ink">
+            Workforce assessments are anonymous. Institutions see only
+            aggregated results, small groups are never shown, and
+            participation data is never used for disciplinary or employment
+            decisions.
+          </p>
+        </div>
+        <Button href="/how-it-works/#confidentiality" variant="secondary" class="mt-6 self-start">
+          How confidentiality works
+        </Button>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

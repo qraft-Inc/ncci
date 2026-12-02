@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | **Draft v0.1** — to be revisited before staging, and before any real data (production gate) |
+| Status | **v0.2 (2 December 2026)** — updated after Phase 0 approval. Revisit before staging, before the Mbarara demo, and before any real data. |
 | Date | 2 December 2026 |
 | Method | Asset-centred, STRIDE per trust boundary, plus privacy threats (re-identification, coercion) |
 | Related | [Architecture](../architecture/SYSTEM_ARCHITECTURE.md) · [Data governance](DATA_GOVERNANCE.md) · [Schema](../architecture/DATABASE_SCHEMA.md) |
@@ -110,3 +110,24 @@ Risk = Likelihood × Impact (H/M/L). **Residual** is the risk after the listed m
 ## 6. Review triggers
 
 Re-run this model when: a new module is added (R2–R5); hosting is chosen (D-06); the instrument changes; a new role or client group is created; before the first real baseline.
+
+## Additions in v0.2 (Phase 0 approval, S0 §8)
+
+The small-cell threshold of 5 used throughout this document is **provisional** (aggregation policy `agg-0.1-provisional`, ADR-007). It is configurable, and every stored score records the policy version used.
+
+| ID | Threat | L | I | Mitigations | Residual |
+|---|---|---|---|---|---|
+| RI-10 | **Repeated filtering:** a user varies filters (date, department, cadre) and compares the results to isolate a person. | M | H | Dashboards offer only **precomputed** breakdowns from the scoring job, never ad-hoc filters. One dimension at a time, with a minimum number of groups per breakdown. Per-user query budget per wave, with audit and alerting (ADR-007). | L |
+| RI-11 | **Cross-tabulation:** department × cadre × sex narrows to one person. | M | H | `maxBreakdownDimensions = 1`. `allowedDimensions` is limited to department and cadre in the provisional policy. | L |
+| RI-12 | **Differencing across waves or overlapping groups:** subtracting one published figure from another. | M | H | Secondary suppression. n is hidden for suppressed cells. Every wave being compared uses the same policy version. Comparison views (R5) re-check suppression on both sides. | L–M |
+| RI-13 | **Invitation tokens** reused or guessed to submit to the wrong facility, or linked to a person. | L | M | A 128-bit random token per facility-wave (never per person) that expires when the window closes. Ingest validates it against the facility field. | L |
+| RI-14 | **Free text** identifies a respondent. | M | H | No free-text items: policy `allowFreeText = false`, enforced by the form linter. Ingest quarantines unknown fields. | L |
+| RI-15 | **ODK metadata** (device ID, instance timestamps, submitter, location) re-identifies a respondent. | M | H | The form linter rejects these metadata fields. Ingest maps an allow-list only and coarsens dates to day. See ODK_INTEGRATION.md. | L |
+| CO-4 | **Fabricated statistics attached to a real hospital** (for example, a demo screenshot of "Mbarara RRH" results). | M | H | Fictional synthetic institutions only (D-19). The candidate register is structurally isolated from statistics (tested). Demonstration banners. | L |
+| S-3 | **Demo-mode sign-in** reaches a real environment. | L | H | The role-switcher works only when `NCCI_ENV` is `local` or `demo` **and** the database is synthetic-only (DB trigger plus startup assertion). Production refuses synthetic rows, so both conditions cannot hold there (D-30, pending). | L |
+| I-7 | **Demo laptop lost** at the Mbarara event. | M | L | It holds synthetic data only and no real credentials. Full-disk encryption on the laptop is recommended. | L |
+| I-8 | **ODK Central or admin consoles exposed** to the internet. | L | H | Private network, VPN or SSH tunnel, or an allow-list, plus MFA (ADR-006). Only the survey paths are proxied publicly. | L |
+| E-3 | **Oversight privileges linked to purchasing** (perceived coercion). | M | H | `oversight_viewer` has no commercial permissions and cannot be combined with engagement roles (tested in `@ncci/authz`). | L |
+| G-4 | **Real data collected before governance approval.** | L | H | A DB trigger blocks non-synthetic windows unless the environment is production, all gates G1–G10 have passed (recorded by two people) and the policy flag is on (tested). | L |
+
+Note: tests and demo laptops use PGlite (PostgreSQL in WebAssembly). It enforces the same roles, grants, RLS and triggers as PostgreSQL 16, but it is not a production engine.

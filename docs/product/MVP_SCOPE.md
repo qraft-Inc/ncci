@@ -1,90 +1,70 @@
-# MVP Scope — Release 1
+# MVP Scope — Release 1 (Foundation, Engagement and Baseline)
 
 | | |
 |---|---|
-| Status | **Proposed — for programme lead approval** |
-| Date | 2 December 2026 |
-| Related | [PRD](PRD.md) · [Backlog](IMPLEMENTATION_BACKLOG.md) · [Acceptance criteria](ACCEPTANCE_CRITERIA.md) · [Decisions](../decisions/ASSUMPTIONS_AND_OPEN_QUESTIONS.md) |
+| Status | **v0.2 — revised after Phase 0 approval (2 December 2026)** |
+| Related | [PRD](PRD.md) · [Mbarara demo](MBARARA_DEMONSTRATION.md) · [Backlog](IMPLEMENTATION_BACKLOG.md) · [Acceptance](ACCEPTANCE_CRITERIA.md) · [Feature status](FEATURE_STATUS.md) |
 
 ## 1. Definition
 
-Release 1 (R1) is a working, tested platform **running on synthetic data only**, in local and staging environments. It delivers the five priority capabilities:
+R1 is a working, tested platform **on synthetic data**, in local, CI and (if approved) staging environments. It delivers: the public website; shared authentication; the institution registry and candidate register; the engagement pipeline; the readiness assessment; baseline collection with ODK integration; the scoring engine; institutional dashboards; assessment reports; and lightweight recommendation and action registers.
 
-1. Public website
-2. Hospital engagement workflow
-3. Baseline assessment tool
-4. Institutional dashboard
-5. Assessment report generation
+R1 "done" means every R1 acceptance criterion passes and the programme lead accepts a demonstration. **It does not authorise production or real data** (SOT-14).
 
-"Done" for R1 means every R1 acceptance criterion passes on synthetic data in staging, and the programme lead has accepted a demonstration. **R1 done does not mean live.** Going live with real staff data is a separate, gated step (§5).
+Milestone **M0 (Mbarara, 14 December 2026)** is a subset of R1 delivered early as a working vertical slice. Some parts are previews (e.g. the questionnaire preview instead of live ODK).
 
-## 2. In scope
+## 2. In scope (R1)
 
-| Capability | Included in R1 | Requirement IDs |
+| Capability | Included | Req IDs |
 |---|---|---|
-| **Public website** | All pages in the current navigation; pillar pages from shared config; status labels on claims; contact and expression-of-interest forms posting to the platform; self-hosted fonts; WCAG 2.2 AA; "Republic of Uganda" removed pending authorisation (D-18) | WEB-01…07 |
-| **Platform foundation** | Keycloak SSO with MFA; roles and facility/client-group scope; audit log; facility registry; reference configuration; synthetic data generator | PLT-01…06 |
-| **Engagement workflow** | Pipeline stages with history; contacts; meetings; digitised readiness record; module commitment with the P1-first rule; fee lookup; draft Schedules A–D; agreement record; data-sharing gate; 30-day onboarding checklist; pipeline dashboard | ENG-01…09 |
-| **Baseline tool** | Draft instrument `0.1.0-draft` in XLSForm (6 blocks); ODK Central (local/staging); self-complete link + QR; enumerator route; consent gate; closing-screen support contacts; facility profile form; waves and per-facility windows; hourly ingest with metadata stripping | ASM-01…12 |
-| **Scoring and dashboards** | S2 scoring; primary and secondary suppression in stored data; facility dashboard; response tracker; programme view; client-group view; accessible charts with tables | DSH-01…09 |
-| **Reports and exports** | Baseline PDF from one template; Draft → Reviewed → Released; watermark; audited downloads; de-identified CSV/XLSX + codebook | RPT-01…06 |
-| **Engineering** | Monorepo; CI (lint, type-check, unit, e2e, accessibility, grants test, forbidden-fields test); Docker Compose for local and staging; runbooks for adding a facility and opening a round | — |
+| Public website | All pages; config-driven pillars, systems, packages; status labels; EOI and contact forms; Knowledge Hub and Learning Academy previews; self-hosted fonts; `nccipartners.com`; partner branding off | WEB-01…06 |
+| Shared administration | Keycloak SSO + MFA; RBAC + scope; audit; institution registry; candidate register; versioned configuration; synthetic data; governance-gate register | PLT-01…08 |
+| Engagement pipeline | Configurable stages (SOT-08); contacts; meetings; participation-approval record; package selection; indicative fee from an explicitly selected fee version; data-sharing gate; onboarding checklist; pipeline dashboard | ENG-01…08 |
+| Readiness assessment | Configurable checklist; status per item; summary by pillar and area | RDY-01…04 |
+| Baseline + ODK | Draft instrument; ODK Central (local/staging); token links and QR; enumerators; ingest allow-list; support information for all; facility profile; waves; sync; quality review | ASM-01…10 |
+| Scoring | Method `sm-0.1`; aggregation policy `agg-0.1-provisional`; versions stamped; `METHOD.md`; hand-calc fixtures | SCR-01…04 |
+| Dashboards | Facility, response tracker, programme, client group | DSH-01…05 |
+| Reports | Institutional assessment report PDF; release workflow; de-identified export | RPT-01…03 |
+| Recommendations and actions | Lightweight registers linked to findings | IMP-01…04 |
+| Engineering | Monorepo; CI; PGlite DB tests; Docker Compose; runbooks; feature status register | — |
 
-## 3. Out of scope for R1 (designed for, built later)
+## 3. Out of R1 (later releases; foundation hooks in place)
 
-| Item | Why deferred | Planned | Foundation hook already in R1 |
-|---|---|---|---|
-| Action register, quarterly scorecard | Needs the baseline first; S7 says priorities are set after the baseline | R2 | Facility IDs, waves, weakest items, outbox |
-| Midline / endline comparison views | No second round exists until R2 | R2 | Wave types include midline and endline |
-| Leadership interview; readiness evidence uploads | Instrument not designed (D-28) | R2 | `instrument_kind` |
-| Oversight (SHHMU/MoH) view | Governance question Q-06 | R2 | Role defined, disabled |
-| Knowledge Hub editorial workflow / headless CMS | Static content suffices for launch (D-21) | R3 | Astro content collections, Keycloak |
-| Support Directory listings, vetting, concern reporting | Needs a vetting policy and moderation staff | R3 | Intake pattern |
-| Learning Academy (Moodle) | Separate product; content not ready | R4 | Keycloak OIDC, facility registry |
-| Hospital KPIs, patient experience, technology-readiness workstream | Definitions and data access not agreed (Q-09) | R5 | Facility registry, outbox |
-| Invoicing and payments | Belongs in the contracting entity's finance system (D-08) | Not planned | — |
-| Luganda translation | Only if the pilot shows a need (A-06) | As needed | Language-independent item codes |
-| Individual tracking codes | Off by default (D-13) | Only if approved | — |
-| Composite overall index | Not validated (D-10) | After pilot, if validated | Pillar indices |
-| n8n / external integrations | No consumer yet | R5 | `core.outbox` |
-| Production deployment and real data | Governance gates (DATA_GOVERNANCE §9) | After R1 acceptance + gates | Deployment plan |
+| Item | Release | Hook already in R1 |
+|---|---|---|
+| Headless CMS, editorial workflow, hospital profiles, media, publications, impact stories | R2 | Astro content collections; Keycloak; `core.outbox` |
+| Moodle, course categories, shells, cohorts, enrolment, completion sync | R3 | Keycloak OIDC; institution IDs; pillar codes |
+| Comprehensive action plans, intervention catalogue, budgets, training schedules, cohorts, quarterly reviews, evidence files | R4 | `improve.*` registers; delivery packages; fee versions |
+| Oversight dashboards, cross-institution monitoring, midline/endline comparison views, indicators, KPIs, national reporting, n8n | R5 | `oversight_viewer` role (disabled); wave types; outbox |
+| Invoicing | Not planned | — |
+| Composite index, clinical thresholds | Only if M&E approves a validated method | Method versioning |
 
 ## 4. Implementation sequence
 
-Two-week sprints. Estimates assume **one full-stack developer plus part-time design and M&E input**. With two developers, about 30% shorter (the public site and engagement tracks run in parallel).
+| Sprint | Dates (2026) | Focus | Key outputs |
+|---|---|---|---|
+| **0** | 2–4 Dec | Foundation | Baseline tag; monorepo; `apps/web` migration; `packages/config` (SOT); design tokens; DB schema + migrations + roles + RLS; authz; synthetic data; CI; website fixes (pillar II, branding, domain, fonts) |
+| **1 — M0 demo sprint** | 7–14 Dec | Mbarara vertical slice | Next.js platform shell; demo-mode sign-in (if D-30); Keycloak realm as code; website pages + EOI; intake → pipeline; readiness checklist; dashboard; report print view; recommendation and action registers; questionnaire preview; Hub and Academy previews |
+| 2 | 4–15 Jan 2027 | Collection | Draft XLSForm + linter; ODK Central compose; token links and QR; ingest allow-list; facility profile; waves; governance-gate enforcement |
+| 3 | 18–29 Jan | Scoring | `packages/scoring` + `METHOD.md`; aggregation policy engine; property tests; scoring job; response tracker |
+| 4 | 1–12 Feb | Dashboards + reports | Production-grade dashboards; Playwright PDF; release workflow; de-identified export |
+| 5 | 15–26 Feb | Engagement completeness | Configurable stage admin; package and fee-version admin; onboarding checklist; pipeline analytics |
+| 6 | 1–12 Mar | Hardening + UAT | Security review; accessibility audit; low-bandwidth tests; privacy review; staging (synthetic, if approved); runbooks; R1 acceptance |
 
-| Sprint | Weeks | Focus | Key outputs | Blocked by |
-|---|---|---|---|---|
-| 0 | 1–2 | Foundations | Monorepo restructure; CI; Docker Compose (Postgres, Keycloak, MinIO, ODK Central); `packages/config` with pillars; ADRs | D-01, D-02, D-03, D-05, D-23 |
-| 1 | 3–4 | Data and identity | DB schema + migrations + DB roles + RLS; synthetic data generator; Keycloak realm; authz package; audit log; facility registry UI | D-19 |
-| 2 | 5–6 | Public website + engagement (part 1) | All public pages; forms → intake API; pipeline stages, contacts, meetings | D-18, D-20, D-21 |
-| 3 | 7–8 | Engagement (part 2) + instrument | Readiness record, module commitments, fee lookup, Schedules A–D, agreement, gate, onboarding checklist, pipeline dashboard; draft XLSForm with item metadata import | D-08, D-17, D-26 |
-| 4 | 9–10 | Collection + ingest | Waves and windows; links and QR; ODK form deployment; enumerator setup; hourly sync with metadata stripping; facility profile; response tracker | D-12, D-27 (staging: off) |
-| 5 | 11–12 | Scoring + dashboards | Scoring package with hand-calc fixtures; suppression; facility, programme and group views | D-10, D-11 |
-| 6 | 13–14 | Reports + exports | Print route; Playwright PDF; watermark; release workflow; de-identified export + codebook | D-22 |
-| 7 | 15–16 | Hardening + UAT | Security review; accessibility audit; low-bandwidth tests; privacy review of schema and exports; staging deployment on synthetic data; runbooks; demo | — |
+Dates after M0 assume the holiday break from 19 December to 3 January. R2 (CMS evaluation) can start in parallel with Sprint 5.
 
-**Parallel non-engineering track (programme team), needed before real data:** instrument sign-off (D-09) → cognitive testing with 10–15 health workers at a non-pilot facility → one-facility pilot round → freeze v1.0.0 → train focal persons and enumerators. S2 estimates about 10 weeks from instrument sign-off to the first baseline. Cognitive testing and the pilot round involve real people and real data, so DATA_GOVERNANCE §9 gates G1–G10 apply to them too.
+**Parallel programme track (before any real data):** instrument sign-off (D-09) → cognitive testing → one-facility pilot round → v1.0.0 → training. Governance gates G1–G10 apply to the cognitive testing and pilot round too.
 
-## 5. From R1 to first real baseline (not part of this approval)
-
-1. R1 accepted on synthetic data.
-2. Governance gates G1–G10 complete (DATA_GOVERNANCE §9).
-3. Production environment created per DEPLOYMENT_PLAN §6, with the programme lead's written approval.
-4. Instrument v1.0.0 published; synthetic data absent from production (asserted).
-5. Pilot round at one facility; then baseline in batches.
-
-## 6. Delivery risks
+## 5. Delivery risks
 
 | # | Risk | L | I | Mitigation |
 |---|---|---|---|---|
-| 1 | Decisions D-01 to D-05 and D-23 not taken quickly, so Sprint 0 slips | M | H | This review; each decision has a recommendation. |
-| 2 | Instrument sign-off late (D-09) | H | M | Build on the draft; switching versions is a data change, not code. |
-| 3 | ODK Central integration effort is underestimated (encryption, OData paging, Web Forms vs Enketo) | M | M | Spike in Sprint 0; the CSV import adapter is a fallback for synthetic testing. |
-| 4 | Suppression logic subtle and easy to get wrong | M | H | Pure-function package; property-based tests; independent review by the M&E lead. |
-| 5 | Single developer: key-person risk | M | H | Docs, ADRs, runbooks, CI; keep the stack conventional. |
-| 6 | Hosting and legal decisions delay go-live (D-06, D-14, D-15, D-16) | H | M (to R1: none) | They gate real data only; start the legal track now. |
-| 7 | Scope creep from later modules (LMS, directory) | M | M | Hold to §3; changes go through this document. |
-| 8 | Conflicting source documents (pillar names, delivery model) cause rework | M | M | All names and models are configuration (D-01, D-17). |
-| 9 | Public-site claims read as government endorsement | L | H | D-18; status labels; editorial review before staging. |
-| 10 | Low response rates make many cells suppressed, so reports look empty | M | M | The report explains suppression; focus on facility-level indices; tracker supports reminders. |
+| 1 | M0 date (14 Dec) is tight | H | M | A prioritised vertical slice with a defined minimum (MBARARA_DEMONSTRATION §3); previews instead of live ODK |
+| 2 | Pressure to show "real" Mbarara data | M | H | Ground rules; fictional demo hospital; no collection |
+| 3 | Instrument and method not signed off | H | M | Draft labels; config-driven swap |
+| 4 | ODK integration complexity | M | M | CSV adapter; ODK spike in Sprint 2 |
+| 5 | Disclosure-control subtleties | M | H | Policy engine as pure functions; property-based tests; M&E review |
+| 6 | Single developer | M | H | ADRs, runbooks, CI, feature status register |
+| 7 | Governance decisions delay go-live | H | M (R1: none) | Legal track starts now |
+| 8 | Older documents contradict the software | M | M | Source-of-truth register; reconciliation is separate |
+| 9 | No Docker on the dev machine | M | L | PGlite for DB tests; Compose verified where Docker exists |

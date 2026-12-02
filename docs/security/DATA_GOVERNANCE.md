@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | **Draft v0.1 — not legal advice.** Must be reviewed by a qualified Ugandan data protection practitioner before any real data is collected (S1 §16). |
+| Status | **v0.2 (2 December 2026) — not legal advice.** A qualified Ugandan data protection practitioner must review it before any real data is collected (S1 §16). Engineering approval is **not** authorisation to process personal data (S0 §10). |
 | Date | 2 December 2026 |
 | Legal frame | Data Protection and Privacy Act, 2019 (Uganda) and its 2021 Regulations; Personal Data Protection Office (PDPO) |
 | Related | [Threat model](THREAT_MODEL.md) · [Schema](../architecture/DATABASE_SCHEMA.md) · [Roles](../product/USER_ROLES_AND_PERMISSIONS.md) · Decisions D-06, D-11–D-16, D-27 |
@@ -127,3 +127,15 @@ A suspected breach is escalated to the DPO immediately. Contain, assess and reco
 ## 12. Publication (Knowledge Hub, R3)
 
 Facility focal person submits → technical team verifies accuracy and consent → editorial and privacy review → authorised publication → periodic review or withdrawal (S1 §11). No personal wellbeing responses, identifiable clinical information, unverified allegations or sensitive facility findings are published without authorisation. Limitations and unsuccessful interventions are reported as well as successes.
+
+## Additions in v0.2
+
+- **Small-cell threshold is provisional:** suppression uses the active aggregation policy's `minCellSize`, currently 5 (`agg-0.1-provisional`, ADR-007). The data governance and assessment methodology review sets the final value (D-11b). Suppressed cells store no value, CI or n (DB check constraint). Every stored score records the scoring method and policy versions used.
+- **Additional safeguards:** only precomputed breakdowns, with no ad-hoc filters; one breakdown dimension at a time; a per-user query budget, audited; no free text (`allowFreeText = false`); ODK metadata stripped at ingest; respondent-level de-identified exports only for analyst and admin roles, with an MFA re-prompt, audit and a 7-day expiry. Raw responses (`assess`) are never readable by the platform application role.
+- **Pending professional review (S0 §10):** hosting jurisdiction; international transfers; retention; controller and processor responsibilities; PDPO registration; research ethics; data-sharing agreements; clinical safeguarding; assessment methodology approval; authorised oversight access.
+- **Enforcement in software:** gates G1–G10 are rows in `core.governance_gate`. Passing a gate needs an evidence reference and two different people. A database trigger refuses to open any non-synthetic assessment window unless every gate has passed, the environment is `production` and `realDataCollectionEnabled` is true.
+- **Institutional candidate register:** real proposed pilot sites are held only in `core.candidate_institution`, with a verification status and no statistics. The register is structurally isolated from scores, readiness, recommendations and actions (D-19).
+- **Oversight access (SOT-12):** when it is enabled (R5), oversight users see institutional findings, recommendations, implementation progress and approved aggregated outcomes, for authorised institutions only. They never see commercial data, and oversight privileges are never connected to procurement or training purchases.
+- **Support information (SOT-09):** shown to every respondent, never conditional on a score. There is no clinical alerting or emergency-response mechanism.
+- **Partner branding (SOT-10):** shown only when a partner is activated in config **and** a written authorisation reference and date are recorded.
+- **Mbarara demonstration:** synthetic data only, on a fictional demo hospital. The questionnaire preview stores and sends nothing.

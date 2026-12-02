@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Dependency audit (fail on high)
+        run: npm audit --audit-level=high
+      - name: Type-check
+        run: npm run typecheck
+      - name: Build public website
+        run: npm run build:web
+      - name: Unit, database (PGlite) and site tests
+        run: npm test
+      - name: Guard against secrets and real data in the repository
+        run: |
+          ! git grep -nE "BEGIN (RSA |EC )?PRIVATE KEY|client_secret\"\s*:\s*\"[^*]" -- ':!docs/**'
+          ! git grep -nE "is_synthetic\s*=\s*false" -- 'packages/synthetic-data/**'

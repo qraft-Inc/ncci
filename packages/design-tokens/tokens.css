@@ -1,0 +1,37 @@
+/*
+ * NCCI design system tokens (Tailwind 4 theme).
+ * Shared by apps/web (Astro) and apps/platform (Next.js).
+ * Colours meet WCAG 2.2 AA contrast on white for text use (navy, teal, ink, muted, gold).
+ */
+@theme {
+  /* Brand palette */
+  --color-navy: #0F3A5F;
+  --color-navy-dark: #0A2A45;
+  --color-teal: #12726A;
+  --color-gold: #8A5A0F;
+  --color-ink: #22313F;
+  --color-muted: #5B7284;
+  --color-tint: #EDF3F7;
+  --color-tint-2: #F7FAFC;
+  --color-rule: #C6D5E0;
+  --color-white: #FFFFFF;
+
+  /* Status colours (used with text labels, never colour alone) */
+  --color-status-good: #1F6B3A;
+  --color-status-warn: #8A5A0F;
+  --color-status-risk: #9B2C2C;
+  --color-synthetic: #6B3FA0;
+
+  /* Pillar accents (decorative only; pillar names are always shown in text) */
+  --color-pillar-1: #12726A;
+  --color-pillar-2: #0F3A5F;
+  --color-pillar-3: #8A5A0F;
+  --color-pillar-4: #5A3E8C;
+
+  /* Typography: self-hosted Lora for headings, system stack for body */
+  --font-serif: "Lora", Georgia, "Times New Roman", serif;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  /* Layout */
+  --breakpoint-xs: 420px;
+}

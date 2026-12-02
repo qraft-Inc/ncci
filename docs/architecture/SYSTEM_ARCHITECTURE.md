@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | **Proposed — Draft v0.1, pending approval of D-02, D-03, D-04, D-05, D-07, D-23** |
+| Status | **Accepted — v0.2 (2 December 2026).** D-02, D-03, D-04, D-05, D-07, D-23 approved; see [ADRs](../decisions/adr/). |
 | Date | 2 December 2026 |
 | Related | [Database schema](DATABASE_SCHEMA.md) · [Threat model](../security/THREAT_MODEL.md) · [Deployment plan](../deployment/DEPLOYMENT_PLAN.md) · [Decisions](../decisions/ASSUMPTIONS_AND_OPEN_QUESTIONS.md) |
 
@@ -12,7 +12,7 @@
 2. **Suppress at the source.** Disclosure control happens in the scoring job that writes the tables dashboards read. The UI enforces it a second time.
 3. **Build once, configure per facility** (S2 §1). Facilities, levels, pillars, waves, instruments and fees are data.
 4. **Buy or adopt the hard parts; build what is NCCI-specific.** ODK handles offline collection; Keycloak handles identity; NCCI code handles engagement, scoring, suppression, dashboards and reports.
-5. **One foundation, progressive modules.** Every module shares the facility identifier, the identity provider and the audit log (S1 §8: "a shared facility identifier and approved reporting standards connect the systems").
+5. **One ecosystem, three systems, one administration layer.** System A (Monitoring & Assessment), System B (Learning Academy) and System C (Knowledge & Documentation Hub) share the institution identifier, the identity provider (Keycloak), the configuration package and the audit log (S0 §5; S1 §8).
 6. **Separate oversight from commerce** (S1 §12). Engagement and fee data are invisible to oversight and facility roles.
 7. **Low bandwidth first.** Static public site, small dashboard payloads, offline survey.
 
@@ -29,14 +29,14 @@ flowchart LR
   end
 
   subgraph NCCI["NCCI Digital Ecosystem"]
-    WEB[Public website<br/>nccipartners.com]
-    ODK[ODK Central<br/>forms.]
-    PLT[Platform app<br/>assess. / admin.]
-    IDP[Keycloak<br/>id.]
+    WEB[System C front end<br/>Astro · nccipartners.com]
+    ODK[ODK Central<br/>private; survey paths via assess.]
+    PLT[System A + admin layer<br/>Next.js · assess. / admin.]
+    IDP[Keycloak<br/>auth.]
   end
 
-  LMS[(Moodle LMS<br/>learn. — R4)]
-  CMS[(Headless CMS — R3)]
+  LMS[(System B: Moodle<br/>learn. — R3)]
+  CMS[(System C: headless CMS — R2)]
 
   V --> WEB
   WEB -- contact / interest forms --> PLT
@@ -45,15 +45,16 @@ flowchart LR
   F --> PLT
   N --> PLT
   PLT -. OIDC .-> IDP
-  LMS -. OIDC, R4 .-> IDP
-  CMS -. R3 .-> WEB
+  LMS -. OIDC, R3 .-> IDP
+  CMS -. R2 .-> WEB
+  CMS -. OIDC, R2 .-> IDP
 ```
 
 ## 3. Containers
 
 ```mermaid
 flowchart TB
-  subgraph Edge["Caddy reverse proxy (TLS, security headers, IP logging disabled on forms.)"]
+  subgraph Edge["Caddy reverse proxy (TLS, security headers, no client-IP logging on survey paths)"]
   end
 
   subgraph Public["Static hosting"]
@@ -102,7 +103,7 @@ flowchart TB
 | `apps/web` (Astro, static) | Public site and Knowledge Hub front end | Content collections (Git), pillar config package | — | Hold any personal data; load third-party trackers |
 | `apps/platform` (Next.js) | Engagement, facility admin, dashboards, report access, public-form intake | `core`, `engagement`, `analytics`, `audit` (insert) | `core`, `engagement`, `audit`, `intake` | Read `assess.answer` or `assess.submission` (DB role has no grant) |
 | `apps/worker` (Node) | ODK sync, scoring, suppression, report rendering, exports | ODK API, `assess`, `analytics`, `core` | `assess`, `analytics`, object storage, `audit` | Write identifying fields; log answer values |
-| ODK Central | Form hosting, offline collection, encryption, submission store | — | Its own database | Be exposed to anything but the survey routes; keep IP logs |
+| ODK Central | Form hosting, offline collection, encryption, submission store (see [ODK_INTEGRATION.md](ODK_INTEGRATION.md)) | — | Its own database | Be exposed to anything but the survey routes; keep IP logs |
 | Keycloak | Users, credentials, MFA, roles, OIDC sessions | — | Its own database | Store facility scope as the only check (scope is re-checked in the platform DB) |
 | PostgreSQL | System of record | — | — | Accept connections from outside the private network |
 
@@ -166,7 +167,7 @@ Wave closes → analyst triggers scoring → reviews dashboard → requests repo
 | PDF | Playwright (Chromium) printing an internal route | S2 | Same components as the dashboard. |
 | Validation | Zod | — | Shared schemas for forms and API. |
 | Testing | Vitest (unit), Playwright (end-to-end), axe-core (accessibility) | — | Scoring tests against hand-calculated fixtures. |
-| Containers | Docker Compose; Caddy reverse proxy | S2 | One compose file per environment. |
+| Containers | Docker Compose; Caddy reverse proxy | S2 | One compose file per environment. Tests use PGlite (in-process PostgreSQL) so they run without Docker. |
 | Object storage | S3-compatible (MinIO locally) with server-side encryption | — | Signed agreements and report PDFs. |
 
 ## 6. Repository structure (proposed, D-23)
@@ -174,31 +175,31 @@ Wave closes → analyst triggers scoring → reviews dashboard → requests repo
 ```text
 /
 ├── apps/
-│   ├── web/                 # existing Astro site moved here (no content change)
-│   ├── platform/            # Next.js: engagement, dashboards, reports, admin
-│   └── worker/              # ODK sync, scoring, report rendering, exports
+│   ├── web/                 # Astro public site (System C front end) — migrated from the repo root
+│   ├── platform/            # Next.js: System A + programme administration (Sprint 1)
+│   └── worker/              # ODK sync, scoring, report rendering, exports (Sprint 2+)
 ├── packages/
-│   ├── config/              # pillars (P1–P4), facility levels, stages, fee schedule — shared by web + platform
-│   ├── db/                  # Drizzle schema, SQL migrations, RLS policies, DB roles
-│   ├── scoring/             # pure functions: rescale, scale means, indices, CI, suppression
-│   ├── authz/               # role/permission matrix, scope checks
-│   └── synthetic-data/      # deterministic seed generator (is_synthetic = true)
-├── instruments/
-│   └── baseline/0.1.0-draft/ # XLSForm + item metadata (draft until D-09)
+│   ├── config/              # source-of-truth config: pillars, systems, cycle, packages, stages,
+│   │                        #   programme policy, branding, domains, aggregation policy, candidates
+│   ├── design-tokens/       # NCCI design system tokens (CSS theme for Tailwind 4)
+│   ├── db/                  # Drizzle schema, SQL migrations, roles, RLS, PGlite test harness
+│   ├── authz/               # role catalogue, permission matrix, scope checks
+│   ├── scoring/             # scoring method + aggregation policy engine (Sprint 3)
+│   └── synthetic-data/      # deterministic fictional demo data
+├── instruments/             # XLSForm + item metadata (Sprint 1–2)
 ├── infra/
-│   ├── compose/             # local, staging compose files
-│   ├── caddy/
-│   └── keycloak/            # realm export (no secrets)
-└── docs/                    # this documentation
+│   ├── compose/             # local services (Postgres, Keycloak, Mailpit); ODK later
+│   └── keycloak/            # realm as code (no secrets)
+└── docs/
 ```
 
-## 7. Progressive integration of later modules
+## 7. Progressive integration of later releases
 
 Each later module joins through the same three seams: **facility identifier**, **identity provider** and **audit log**. None needs changes to R1 tables beyond additive migrations.
 
 | Module (release) | Integration seam | What R1 already provides | Additive work |
 |---|---|---|---|
-| Action register (R2) | `core.facility`, `analytics.score`, `audit` | Facility IDs, waves, weakest items | `improve.action`, `improve.action_evidence`; register UI; scorecard view |
+| Lightweight recommendation + action registers | — | **Built in R1** (`improve.recommendation`, `improve.action`) | R4 extends them to full action plans, budgets and evidence |
 | Midline / endline (R2) | `assess.wave.type` | Wave types already include midline and endline | Comparison views |
 | Oversight view (R2) | Roles, RLS views | Role defined, disabled | Approved-indicator publication flag; view |
 | Leadership interview, readiness evidence (R2) | `assess.instrument` with `instrument_kind` | Instrument versioning | New instrument kinds; evidence file storage |
@@ -208,9 +209,25 @@ Each later module joins through the same three seams: **facility identifier**, *
 | Hospital KPIs (R5) | `core.facility`, `analytics` | Facility registry | `kpi.*` tables with existing definitions; import |
 | Workflow automation (R5) | Event outbox table `core.outbox` (created in R1, unused) | Outbox pattern | n8n or webhooks consume events |
 
+### 7.1 Knowledge Hub CMS — provisional recommendation (D-21, decided in R2)
+
+| Criterion | Payload CMS 3 | Directus | WordPress (headless) |
+|---|---|---|---|
+| Stack fit (TypeScript, Next.js, PostgreSQL) | Native: config in TypeScript, runs as a Next.js app, PostgreSQL adapter | Node service; PostgreSQL; config mostly via UI | PHP + MySQL; a separate stack |
+| Editorial workflow (drafts, versions, scheduled publish, approval) | Drafts and versions built in; approval via access control + status field | Flows and permissions; revisions | Mature; plugins needed for approval |
+| Keycloak SSO | Via an OIDC plugin/custom strategy | Built-in OpenID SSO | Plugins |
+| Astro integration | REST/GraphQL at build time | REST/GraphQL at build time | REST at build time |
+| Operating burden for one team | Low (same stack) | Medium (another service) | Higher (another language, frequent patching) |
+
+**Recommendation:** Payload CMS as `apps/cms` with its **own database** (not the programme DB), publishing to Astro via build hooks. Simplest sustainable option on the existing stack. Directus is the fallback if editors need a no-code schema UI. Final choice at the start of R2.
+
+### 7.2 Learning Academy (R3)
+
+Moodle (supported LTS) at `learn.`, with Keycloak OIDC (Moodle OAuth 2 / OpenID Connect issuer). Four course categories, one per pillar (codes P1–P4). An institution maps to a Moodle cohort keyed by the institution code. A nightly job imports **aggregate** completion per institution and pillar into `learn.completion_aggregate`. No fabricated course content: only approved course shells.
+
 ## 8. Environments (summary)
 
-`local` (Docker Compose, synthetic) → `ci` (ephemeral) → `staging` (synthetic only, access-restricted) → `production` (**not created in Phase 0 or R1 build**, gated). See [DEPLOYMENT_PLAN.md](../deployment/DEPLOYMENT_PLAN.md).
+`local` (synthetic; PGlite or Docker Compose) → `ci` (ephemeral, PGlite) → `demo` (presenter laptop, synthetic, offline — Mbarara) → `staging` (synthetic only, access-restricted, needs approval) → `production` (**not created**; gated). See [DEPLOYMENT_PLAN.md](../deployment/DEPLOYMENT_PLAN.md).
 
 ## 9. Architecture decisions to record as ADRs
 

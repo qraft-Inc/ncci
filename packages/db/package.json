@@ -1,0 +1,15 @@
+{
+  "name": "@ncci/db",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "NCCI PostgreSQL schema: SQL migrations (source of truth), DB roles, RLS, integrity triggers, migration runner and PGlite test harness.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.1",
+    "@ncci/config": "*",
+    "@ncci/synthetic-data": "*"
+  }
+}

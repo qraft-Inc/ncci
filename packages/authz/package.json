@@ -1,0 +1,10 @@
+{
+  "name": "@ncci/authz",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "NCCI role catalogue, permission matrix and institutional scope checks.",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

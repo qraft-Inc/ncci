@@ -1,0 +1,9 @@
+{
+  "name": "@ncci/design-tokens",
+  "version": "0.1.0",
+  "private": true,
+  "description": "NCCI design system tokens as a Tailwind 4 theme (CSS).",
+  "exports": {
+    "./tokens.css": "./tokens.css"
+  }
+}

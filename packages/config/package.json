@@ -1,0 +1,10 @@
+{
+  "name": "@ncci/config",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Authoritative NCCI programme configuration (mirrors docs/decisions/SOURCE_OF_TRUTH.md).",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

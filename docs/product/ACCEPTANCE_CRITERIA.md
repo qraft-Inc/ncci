@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | **Draft v0.1 — for review** |
+| Status | **v0.2 — revised after Phase 0 approval (2 December 2026)** |
 | Date | 2 December 2026 |
 | Related | [PRD](PRD.md) · [Backlog](IMPLEMENTATION_BACKLOG.md) · [Journeys](USER_JOURNEYS.md) |
 
@@ -14,8 +14,8 @@ All criteria are verified on **synthetic data** in staging unless stated. "Autom
 |---|---|---|
 | AC-WEB-01 | Every link in the primary and footer navigation returns 200 with real content (no placeholder pages), and the 404 page works. | Automated (link check) |
 | AC-WEB-02 | Pillar names and descriptions on all pages come from `packages/config`; changing a pillar's display name in config changes it everywhere after a rebuild. | Automated |
-| AC-WEB-03 | The four pillars appear as P1–P4 with numerals I–IV; the quarter order P1 → P4 → P2 → P3 is shown wherever delivery order is described; no fifth pillar is shown. | Manual + snapshot |
-| AC-WEB-04 | No page says or implies government approval, endorsement or funding; programme roles, facility names and figures carry "proposed", "pending confirmation" or "indicative" labels; the "Republic of Uganda" tagline is absent (D-18). | Manual editorial review |
+| AC-WEB-03 | The four pillars appear exactly as SOT-01 (I. Wellbeing & Mental Resilience; II. Decent Work & Social Protection; III. Socio-Economic Wellbeing & Security; IV. Professional Growth, Leadership & Innovation) on every page; no page uses "Protection & Sustainable Work"; no fifth pillar; Pillar I is described as the recommended starting point, not a mandatory sequence; no fixed 3/2/1-day arrangement by level is presented. | Automated (text scan) + manual |
+| AC-WEB-04 | No page says or implies government approval, endorsement or funding, or presents NCCI as a government department; roles, facility names and figures carry "proposed", "candidate" or "indicative" labels; "Republic of Uganda" is absent; partner branding renders only when activated in config with an authorisation reference (SOT-10). | Automated (text scan) + editorial review |
 | AC-WEB-05 | No prices appear on the public site. | Automated (text scan for "UGX") |
 | AC-WEB-06 | All pages pass axe with zero serious/critical violations; keyboard-only navigation works including the mobile menu; the skip link works. | Automated + manual |
 | AC-WEB-07 | Lighthouse mobile performance ≥ 90 and accessibility ≥ 95 on Home, Pillars and For Facilities; the home page transfers < 200 KB excluding fonts. | Automated |
@@ -34,16 +34,19 @@ All criteria are verified on **synthetic data** in staging unless stated. "Autom
 | AC-PLT-06 | The synthetic generator with the same seed produces identical data; every generated row has `is_synthetic = true`; every page and export shows the synthetic banner. | Automated |
 | AC-PLT-07 | Staging refuses to start if any non-synthetic row exists in tables that carry the flag. | Automated |
 | AC-PLT-08 | Facility levels NRH, RRH, GH, HC IV, HC III, HC II and clinic can be assigned; a facility can belong to a client group. | Automated |
+| AC-PLT-09 | The institutional candidate register holds the SOT-16 candidates and has no foreign key to, or join path with, any table holding scores, readiness results or actions; synthetic institutions use fictional names only (no candidate name appears in synthetic data). | Automated |
+| AC-PLT-10 | Opening a non-synthetic assessment window fails unless every governance gate is recorded as passed and the environment is `production`. | Automated (DB) |
+| AC-PLT-11 | The canonical site URL is `https://nccipartners.com`; no `ncci-uganda.org` reference remains in the repository. | Automated |
 
 ## 3. Engagement workflow (E4)
 
 | ID | Criterion | Verify |
 |---|---|---|
-| AC-ENG-01 | An engagement can move through every stage in ENG-01 in order; each transition stores date, user and note; required stage fields are enforced (e.g. no "Invitation issued" without a letter reference and date). | Automated |
+| AC-ENG-01 | An engagement can move through every configured stage (default SOT-08 journey); each transition stores date, user and note; required stage fields are enforced; an admin can add, rename and reorder stages without code changes. | Automated |
 | AC-ENG-02 | Moving to Declined, Paused or Withdrawn requires a reason; the reasons appear on the pipeline dashboard. | Automated |
-| AC-ENG-03 | Module commitments that would put any pillar before P1 are rejected, by both UI and database. | Automated |
-| AC-ENG-04 | For each priced level and module count 1–4, the fee shown equals S4 exactly (e.g. GH, 2 modules = UGX 104,000,000; NRH, 4 modules = UGX 420,000,000). HC III shows a "fee not defined" warning (Q-05). | Automated (table test) |
-| AC-ENG-05 | Generated Schedules A–D reflect the readiness record exactly, carry the agreement reference format `NCCI/APA/[code]/[nn]`, and are watermarked "Draft — subject to legal review". | Automated + manual |
+| AC-ENG-03 | With `pillar1First = "recommend"` (default), a plan that starts with another pillar is accepted and shows a recommendation notice; with `"enforce"` it is rejected. The policy is configuration, not code. | Automated |
+| AC-ENG-04 | No fee is shown unless a fee schedule version is explicitly active and selected; fees are versioned (editing creates a new version); every displayed fee is labelled "indicative — subject to the institution's own approval and procurement"; no engagement action creates a commitment automatically. | Automated |
+| AC-ENG-05 | Delivery packages (2-, 3-, 5-day, shift-based, action planning, follow-up, continuous learning, quarterly review) are configurable; none is tied to facility level in code. | Automated |
 | AC-ENG-06 | A baseline window cannot be opened for a facility unless the agreement, data-sharing agreement and access matrix dates are recorded; the error names the missing item. | Automated |
 | AC-ENG-07 | `facility_*`, `group_viewer` and `oversight_viewer` users cannot reach any engagement page, fee or budget-line data (404). | Automated |
 | AC-ENG-08 | The pipeline dashboard counts match the underlying records for the synthetic data set. | Automated |
@@ -57,7 +60,7 @@ All criteria are verified on **synthetic data** in staging unless stated. "Autom
 | AC-ASM-03 | The form contains no `deviceid`, `subscriberid`, `simserial`, `phonenumber`, `username`, `email`, `audit`, `geopoint` or `start-geopoint` fields and no free-text items. | Automated (form lint) |
 | AC-ASM-04 | Sensitive items offer "Prefer not to say"; numeric items enforce ranges (e.g. shift hours 0–36). | Automated |
 | AC-ASM-05 | The department list in the form is the facility's own list, selected by the facility parameter in the link. | Automated |
-| AC-ASM-06 | The closing screen shows the facility's configured support contacts to every respondent and stores no computed wellbeing flag (D-12). | Automated |
+| AC-ASM-06 | The closing screen shows approved support information to **every** respondent regardless of answers; the form has no distress `calculate`; no alert is generated (SOT-09). | Automated |
 | AC-ASM-07 | Published instrument versions and their items cannot be edited. | Automated |
 | AC-ASM-08 | The enumerator cannot view or edit a submission after sending. | Manual (device) |
 
@@ -68,7 +71,7 @@ All criteria are verified on **synthetic data** in staging unless stated. "Autom
 | AC-S2-01 | The survey works fully offline on a mid-range Android phone and syncs without loss once back online (100 synthetic submissions queued offline → 100 ingested, 0 duplicates). | Manual (device) + automated count |
 | AC-S2-02 | Median completion time ≤ 20 minutes in the pilot. *Measured during the real pilot round (post-R1). In R1, verified by timed walkthroughs with 5 testers using the draft instrument.* | Manual |
 | AC-S2-03 | Every pillar score matches a hand calculation: a fixture of at least 20 synthetic respondents, hand-calculated in a spreadsheet signed off by the M&E lead, matches the scoring output to 0.1 points. | Automated |
-| AC-S2-04 | No dashboard or export shows a figure based on fewer than 5 respondents, tested with seeded small groups (sizes 1, 2, 4, 5, 6) across department, cadre, sex and shift. | Automated |
+| AC-S2-04 | No dashboard or export shows a figure based on fewer than the active policy's `minCellSize` (provisionally 5), tested with seeded small groups (sizes 1, 2, 4, 5, 6) and repeated with a policy of 10 to prove the threshold is configuration. | Automated |
 | AC-S2-05 | No identifying field exists in the database or exports, confirmed by a privacy review (E9-07) and AC-PLT-04. | Automated + review |
 | AC-S2-06 | A facility's baseline PDF is produced within 48 hours of its survey window closing (in R1: generation completes in under 5 minutes after scoring for a facility of 800 synthetic respondents). | Automated (timed) |
 | AC-S2-07 | Role scoping: a focal person cannot reach another facility's data (AC-PLT-02). | Automated |
@@ -108,6 +111,27 @@ All criteria are verified on **synthetic data** in staging unless stated. "Autom
 | AC-RPT-03 | Every page carries the watermark (facility, wave, version, generated time, "Confidential"); the stored SHA-256 matches the file. | Automated |
 | AC-RPT-04 | Facility roles see only Released reports; the generator cannot release their own report; each download creates an audit event. | Automated |
 | AC-RPT-05 | The de-identified export contains no forbidden fields, uses coarsened profile bands, includes a codebook built from `assess.item`, requires an MFA re-prompt, is audited and expires after 7 days. | Automated |
+
+## 8a. Readiness, recommendations and actions (R1)
+
+| ID | Criterion | Verify |
+|---|---|---|
+| AC-RDY-01 | Readiness checklist items come from a versioned configuration; statuses (in place / partial / not in place / unknown) are recorded per item; the summary shows counts by pillar and area with no computed weighted score. | Automated |
+| AC-RDY-02 | Facility leadership sees only its own institution's readiness record. | Automated |
+| AC-IMP-01 | A recommendation can be linked to a finding (pillar index, weakest item or readiness item), given a human-set priority and moved through proposed → agreed → declined. | Automated |
+| AC-IMP-02 | An action belongs to a recommendation and records owner role/title (no staff ID field exists), due date, optional cost, status and verification note; overdue actions are flagged. | Automated |
+| AC-IMP-03 | The system never generates recommendation text automatically; weakest pillars and items are shown only as prompts. | Manual + code review |
+| AC-IMP-04 | Recommendation and action status appears on the facility dashboard and in the report. | Automated |
+
+## 8b. Mbarara demonstration (M0)
+
+| ID | Criterion | Verify |
+|---|---|---|
+| AC-M0-01 | Every demo page and the printed report show "Demonstration — synthetic data — illustrative results". | Automated |
+| AC-M0-02 | The questionnaire preview makes no network request on submit and stores nothing (browser storage included). | Automated |
+| AC-M0-03 | Demo-mode sign-in is unavailable when `NCCI_ENV=production` or any non-synthetic row exists. | Automated |
+| AC-M0-04 | The demo runs end to end with networking disabled on the demo laptop. | Manual rehearsal |
+| AC-M0-05 | No real institution name appears on any page that shows scores, readiness, recommendations or actions. | Automated |
 
 ## 9. Non-functional (E9)
 

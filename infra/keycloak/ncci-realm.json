@@ -1,0 +1,148 @@
+{
+  "realm": "ncci",
+  "enabled": true,
+  "displayName": "NCCI",
+  "displayNameHtml": "National Care for Caretakers Initiative",
+  "registrationAllowed": false,
+  "resetPasswordAllowed": true,
+  "rememberMe": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "bruteForceProtected": true,
+  "permanentLockout": false,
+  "failureFactor": 5,
+  "waitIncrementSeconds": 60,
+  "maxFailureWaitSeconds": 900,
+  "passwordPolicy": "length(12) and notUsername and notEmail and passwordHistory(5)",
+  "otpPolicyType": "totp",
+  "otpPolicyAlgorithm": "HmacSHA1",
+  "otpPolicyDigits": 6,
+  "otpPolicyPeriod": 30,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 36000,
+  "accessTokenLifespan": 300,
+  "eventsEnabled": true,
+  "adminEventsEnabled": true,
+  "adminEventsDetailsEnabled": false,
+  "roles": {
+    "realm": [
+      {
+        "name": "facility_focal",
+        "description": "Mirrors @ncci/authz role facility_focal"
+      },
+      {
+        "name": "facility_leader",
+        "description": "Mirrors @ncci/authz role facility_leader"
+      },
+      {
+        "name": "group_viewer",
+        "description": "TOTP required. Mirrors @ncci/authz role group_viewer"
+      },
+      {
+        "name": "ncci_engagement",
+        "description": "TOTP required. Mirrors @ncci/authz role ncci_engagement"
+      },
+      {
+        "name": "ncci_analyst",
+        "description": "TOTP required. Mirrors @ncci/authz role ncci_analyst"
+      },
+      {
+        "name": "ncci_admin",
+        "description": "TOTP required. Mirrors @ncci/authz role ncci_admin"
+      },
+      {
+        "name": "oversight_viewer",
+        "description": "TOTP required. Mirrors @ncci/authz role oversight_viewer"
+      },
+      {
+        "name": "sys_admin",
+        "description": "TOTP required. Mirrors @ncci/authz role sys_admin"
+      }
+    ]
+  },
+  "groups": [
+    {
+      "name": "mfa-required",
+      "attributes": {
+        "note": [
+          "Members must configure TOTP; assigned automatically to privileged roles by the platform admin process."
+        ]
+      }
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "ncci-platform",
+      "name": "NCCI programme platform (assess/admin)",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "**injected-at-deploy-time**",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": [
+        "http://localhost:3000/*",
+        "https://assess.nccipartners.com/*",
+        "https://admin.nccipartners.com/*"
+      ],
+      "webOrigins": [
+        "+"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:3000/*##https://assess.nccipartners.com/*##https://admin.nccipartners.com/*"
+      },
+      "protocolMappers": [
+        {
+          "name": "realm-roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "config": {
+            "claim.name": "ncci_roles",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "ncci-learn",
+      "name": "NCCI Learning Academy (Moodle) \u2014 R3, disabled",
+      "enabled": false,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "**injected-at-deploy-time**",
+      "standardFlowEnabled": true,
+      "redirectUris": [
+        "https://learn.nccipartners.com/*"
+      ]
+    },
+    {
+      "clientId": "ncci-cms",
+      "name": "NCCI Knowledge Hub CMS \u2014 R2, disabled",
+      "enabled": false,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "**injected-at-deploy-time**",
+      "standardFlowEnabled": true,
+      "redirectUris": []
+    }
+  ],
+  "requiredActions": [
+    {
+      "alias": "CONFIGURE_TOTP",
+      "name": "Configure OTP",
+      "providerId": "CONFIGURE_TOTP",
+      "enabled": true,
+      "defaultAction": false,
+      "priority": 10
+    }
+  ],
+  "users": []
+}

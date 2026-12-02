@@ -1,0 +1,38 @@
+# Local development services (synthetic data only). Not for staging or production.
+# Usage: docker compose -f infra/compose/docker-compose.local.yml --env-file infra/compose/.env.local up -d
+# Copy infra/compose/.env.local.example to .env.local first (git-ignored).
+name: ncci-local
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ncci
+      POSTGRES_USER: ncci_owner
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env.local}
+    ports: ["127.0.0.1:5432:5432"]      # loopback only
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ncci_owner -d ncci"]
+      interval: 5s
+      retries: 10
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN:?set in .env.local}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?set in .env.local}
+    ports: ["127.0.0.1:8080:8080"]      # loopback only
+    volumes:
+      - ../keycloak/ncci-realm.json:/opt/keycloak/data/import/ncci-realm.json:ro
+
+  mailpit:
+    image: axllent/mailpit:latest       # captures outgoing email locally; nothing is sent externally
+    ports: ["127.0.0.1:8025:8025", "127.0.0.1:1025:1025"]
+
+volumes:
+  pgdata:
+
+# ODK Central runs as its own compose stack (getodk/central) on a private network;
+# it is added in Sprint 2 (docs/architecture/ODK_INTEGRATION.md).

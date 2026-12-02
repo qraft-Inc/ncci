@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | **Draft v0.1 — for review** |
+| Status | **v0.2 — revised after Phase 0 approval (2 December 2026)** |
 | Date | 2 December 2026 |
 | Basis | S2 §2 (six assessment roles), S1 §9 (view levels), S1 §12 (oversight/commerce separation), S3 Schedule C |
 | Implemented in | `packages/authz` (matrix as code) + Keycloak realm roles + `core.user_scope` + RLS |
@@ -20,10 +20,10 @@
 | `ncci_engagement` | NCCI engagement officer | NCCI technical team | All facilities (engagement) | Yes | **Required** | R1 |
 | `ncci_analyst` | M&E analyst | Consortium M&E team | All facilities (assessment) | Yes | **Required** | R1 |
 | `ncci_admin` | NCCI programme admin | NCCI M&E lead | All | Yes | **Required** | R1 |
-| `oversight_viewer` | Oversight viewer | SHHMU, MoH | Approved indicators, all or assigned facilities | Yes | Required | R2 (defined, disabled — Q-06) |
+| `oversight_viewer` | Oversight viewer | SHHMU, MoH | Approved findings, recommendations, implementation progress and aggregated outcomes for authorised institutions | Yes | Required | R5 (defined in R1, disabled — Q-06) |
 | `sys_admin` | System administrator | Hosting/DevOps | Infrastructure only; break-glass for data | Yes | **Required** | R1 |
-| `hub_editor`, `hub_reviewer` | Knowledge Hub editor / reviewer | Communications, technical team | Content | Yes | Required | R3 |
-| `learner`, `facilitator`, `lms_admin` | Learning Academy roles | Staff, facilitators | Moodle | Yes (SSO) | Admin: required | R4 |
+| `hub_editor`, `hub_reviewer` | Knowledge Hub editor / reviewer | Communications, technical team | Content | Yes | Required | R2 |
+| `learner`, `facilitator`, `lms_admin` | Learning Academy roles | Staff, facilitators | Moodle | Yes (SSO) | Admin: required | R3 |
 
 A user can hold several roles (e.g. a person who is both `ncci_engagement` and `ncci_analyst`). Permissions are the union, but the separation-of-duties rules in §4 still apply.
 
@@ -50,9 +50,17 @@ Legend: ✅ allowed · 🔸 own scope only · ❌ denied · — not applicable
 | Run scoring; view quality flags | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ | ❌ |
 | De-identified dataset export (CSV/XLSX + codebook) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ | ❌ |
 | Read raw answers linked to a person | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Engagement pipeline, readiness, agreements | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ✅ | ❌ |
-| Fee schedule and budget lines | ❌ | ❌ | ❌ | ❌ | 🔸 own agreement only | ❌ | ✅ | ❌ | ✅ | ❌ |
-| Generate draft Schedules A–D | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ✅ | ❌ |
+| Engagement pipeline, agreements | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ✅ | ❌ |
+| Readiness assessment (enter) | ❌ | ❌ | ❌ | 🔸 (with NCCI) | ❌ | ❌ | ✅ | ❌ | ✅ | ❌ |
+| Readiness assessment (view summary) | ❌ | ❌ | ❌ | 🔸 | 🔸 | 🔸 | ✅ | ✅ | ✅ | ❌ |
+| Recommendation register (create/edit) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ | ✅ | ❌ |
+| Recommendation register (agree/decline at findings review) | ❌ | ❌ | ❌ | ❌ | 🔸 | ❌ | ❌ | ❌ | ✅ | ❌ |
+| Action register (create/update status) | ❌ | ❌ | ❌ | 🔸 | 🔸 | ❌ | ✅ | ❌ | ✅ | ❌ |
+| Recommendations and actions (view) | ❌ | ❌ | ❌ | 🔸 | 🔸 | 🔸 | ✅ | ✅ | ✅ | ❌ |
+| Institutional candidate register | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ✅ | ❌ |
+| Governance gates (record) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ (two-person) | ❌ |
+| Fee schedule versions and indicative fees | ❌ | ❌ | ❌ | ❌ | 🔸 own indicative proposal only | ❌ | ✅ (view) | ❌ | ✅ (manage versions) | ❌ |
+| Configure stages, packages, aggregation policies, branding | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ |
 | Facilities and client groups (create/edit) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | Create candidates | ❌ | ✅ | ❌ |
 | Waves and windows (open/close) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ |
 | Publish instrument versions | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ |
@@ -61,13 +69,14 @@ Legend: ✅ allowed · 🔸 own scope only · ❌ denied · — not applicable
 | Infrastructure, backups, deployments | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
 | Break-glass data access | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | Logged, two-person approval |
 
-## 3. Oversight viewer (R2, defined now)
+## 3. Oversight viewer (R5; role defined in R1, disabled)
 
 | Capability | Allowed |
 |---|---|
-| Approved facility-level pillar indices and trends (facility level only, no department/cadre breakdowns) | ✅ only where the facility's data-sharing agreement permits |
-| Implementation status (stage reached, modules delivered, action completion rates — R2) | ✅ |
-| Commercial data (fees, budget lines, pipeline, non-participation reasons) | ❌ |
+| Institutional findings: approved facility-level pillar indices and trends (no department/cadre breakdowns) | ✅ only where the institution's data-sharing agreement permits |
+| Recommendations and implementation progress (action completion, follow-up status) | ✅ |
+| Approved aggregated outcomes (cross-institution, R5) | ✅ |
+| Commercial data (fees, packages purchased, budget lines, pipeline, non-participation reasons) | ❌ — oversight privileges are never connected to procurement or training purchases (S0 §11) |
 | Reports | Only versions explicitly approved for oversight sharing |
 
 ## 4. Separation-of-duties rules

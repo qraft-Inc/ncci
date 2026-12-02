@@ -2,201 +2,191 @@
 
 | | |
 |---|---|
-| Status | **Draft v0.1 — for programme lead review** |
-| Date | 2 December 2026 |
-| Scope of this version | Whole ecosystem at outline level; Release 1 (MVP) in detail |
-| Related | [MVP scope](MVP_SCOPE.md) · [Roles](USER_ROLES_AND_PERMISSIONS.md) · [Journeys](USER_JOURNEYS.md) · [Acceptance criteria](ACCEPTANCE_CRITERIA.md) · [Decisions](../decisions/ASSUMPTIONS_AND_OPEN_QUESTIONS.md) |
+| Status | **v0.2 — revised after Phase 0 approval (2 December 2026)** |
+| Requirements baseline | Original Master Development Brief prompt (text pending, Q-01) + Final Master Concept Note (S1) + Phase 0 Approval (S0) |
+| Related | [Source of truth](../decisions/SOURCE_OF_TRUTH.md) · [MVP scope](MVP_SCOPE.md) · [Mbarara demo](MBARARA_DEMONSTRATION.md) · [Roles](USER_ROLES_AND_PERMISSIONS.md) · [Journeys](USER_JOURNEYS.md) · [Acceptance](ACCEPTANCE_CRITERIA.md) · [Feature status](FEATURE_STATUS.md) |
 
 ## 1. Context
 
-The National Care for Caretakers Initiative (NCCI) is a proposed five-year programme to strengthen the wellbeing, safety, welfare and professional development of Uganda's health workforce. It starts with a pilot of 11 facilities across five levels of the health system (S1, S9). It combines **four operational pillars** with **three digital enabling systems** (S1 §8).
+NCCI is a proposed five-year programme, technology-enabled and pilot-first, to strengthen the wellbeing, safety, welfare, professional development and leadership of Uganda's health workforce. It complements existing health-sector structures and does not create a parallel regulatory or service-delivery system (S1 §1).
 
-### 1.1 The four pillars (preserved — do not add, merge or renumber)
+### 1.1 Four operational pillars (SOT-01, fixed)
 
-| Code | Pillar | Standard quarter |
+| Code | Pillar | Core response (S1) |
 |---|---|---|
-| `P1` | I. Wellbeing & Mental Resilience | Q1 (always first) |
-| `P4` | IV. Professional Growth, Leadership & Innovation | Q2 |
-| `P2` | II. Decent Work & Social Protection *(name pending D-01; previously "Protection & Sustainable Work")* | Q3 |
-| `P3` | III. Socio-Economic Wellbeing & Security | Q4 |
+| `P1` | I. Wellbeing & Mental Resilience | Whole-person wellbeing, peer support, safe referral pathways |
+| `P2` | II. Decent Work & Social Protection | Rights at work, social protection, social dialogue, dignity, occupational safety and sustainable work (incl. rest-cycle management) |
+| `P3` | III. Socio-Economic Wellbeing & Security | Financial capability, welfare mechanisms, access to appropriate support |
+| `P4` | IV. Professional Growth, Leadership & Innovation | Leadership, growth, CME, mentorship, digital capability, recognition, QI innovation |
 
-Software uses the stable codes `P1`–`P4`. Display names, short names and descriptions are configuration. Numbering (I–IV) and delivery order (P1 → P4 → P2 → P3) are different orderings; both are kept. Healthcare technology and digital health is a **cross-cutting workstream**, not a fifth pillar (S1 §10).
+Pillar I is the **recommended** starting intervention; prioritisation can be assessment-driven across all four (SOT-07).
 
-### 1.2 The three digital systems (S1 §8)
+### 1.2 Three core digital systems + shared administration (SOT-03)
 
-| System | Function | Product surface |
+| System | Responsibilities (S0 §5) | Surface |
 |---|---|---|
-| Health Workforce Monitoring & Assessment System | Baseline, follow-up, action tracking, dashboards | `assess.` / `admin.` platform app + ODK Central |
-| NCCI Learning Academy (LMS) | Courses, cohorts, assessments, assignments | `learn.` — Moodle, later release |
-| Knowledge & Documentation Hub (CMS) | Public information, approved evidence, resources | Public website `nccipartners.com`; editorial workflow in a later release |
+| **A — Health Workforce Monitoring & Assessment System** | Institutional readiness assessments; healthcare worker baseline; continuous monitoring; assessment reports; institutional recommendations; midline/endline; programme evidence; authorised oversight dashboards | `assess.nccipartners.com` + ODK Central |
+| **B — NCCI Learning Academy** (Moodle) | Continuous development; courses across the four pillars; hospital cohorts; blended learning; assessments; completion tracking; certificates (completion only until accredited); pathways | `learn.nccipartners.com` |
+| **C — NCCI Knowledge & Documentation Hub** | Public programme information; institutional engagement; documentation; implementation stories; approved impact evidence; research and publications; resources; knowledge management | `nccipartners.com` (Astro + headless CMS in R2) |
+| **Shared programme administration layer** | Institution registry, engagement pipeline, identity (Keycloak), roles and scopes, configuration, audit, notifications | `admin.nccipartners.com` |
+
+### 1.3 Operating cycle (SOT-04)
+
+Monitor → Assess → Diagnose → Recommend → Implement → Develop → Follow up → Document → Scale. Every release maps its features to this cycle (§7).
 
 ## 2. Problem
 
-Workforce support is split across HR, occupational health, welfare, training and supervision. Facilities find problems but have no common baseline, action plan, owner or follow-up (S1 §2). For NCCI, this means:
-
-1. Facilities need a trustworthy, anonymous way to measure their workforce on all four pillars, and to see the result quickly.
-2. The NCCI team needs one place to manage each facility's journey from invitation to signed agreement to baseline, without spreadsheets passed around by email.
-3. Funders, oversight bodies and the public need credible, disclosure-safe information, never individual answers.
+Workforce support is fragmented across HR, occupational health, welfare, training and supervision. Facilities identify problems without a practical action plan, budget, accountable owner or follow-up; training happens without a baseline or evidence of workplace change (S1 §2). NCCI connects these functions through a common assessment-and-improvement cycle, supported by three digital systems.
 
 ## 3. Goals and non-goals
 
-### 3.1 Goals for Release 1 (MVP)
+### 3.1 Release 1 goals
 
-| # | Goal | Measure of success (synthetic-data UAT) |
-|---|---|---|
-| G1 | A public website that explains NCCI, the four pillars and how facilities take part. | All nav routes resolve; WCAG 2.2 AA; under 200 KB transferred for the home page on first load, excluding fonts. |
-| G2 | A hospital engagement workflow that tracks every candidate facility from identification to signed agreement and baseline. | Every S1 §13 conversion stage is recorded with dates, owner and non-participation reasons; Schedules A–D are generated from readiness data. |
-| G3 | A baseline assessment tool: anonymous, offline-capable staff survey + facility profile. | All S2 v1 acceptance criteria pass on synthetic data (see ACCEPTANCE_CRITERIA §5). |
-| G4 | An institutional dashboard for each facility, with programme and client-group views. | Pillar indices, response rate, weakest items, suppressed breakdowns; role scoping verified. |
-| G5 | Assessment report generation: a baseline PDF per facility and round, plus a de-identified analyst export. | PDF produced within 48 hours of window close (in practice, minutes); figures match the dashboard. |
-| G6 | A foundation that later modules plug into (LMS, Knowledge Hub, action register, follow-up rounds) without rework. | Each later module maps to existing facility IDs, identity provider and audit log (see SYSTEM_ARCHITECTURE §7). |
+| # | Goal |
+|---|---|
+| G1 | A professional public website that presents the programme and the four pillars accurately, without implying government endorsement. |
+| G2 | Shared authentication and an institution registry used by all three systems. |
+| G3 | A configurable engagement pipeline covering the full institutional journey (SOT-08) without creating commercial commitments. |
+| G4 | A configurable institutional readiness assessment. |
+| G5 | An anonymous, offline-capable workforce baseline via ODK, a transparent versioned scoring engine and a configurable aggregation policy. |
+| G6 | Institutional dashboards and assessment reports. |
+| G7 | A practical pathway from findings to action: lightweight recommendation and action registers. |
+| G8 | A foundation that Systems B and C and later releases plug into without rework. |
 
-### 3.2 Non-goals (all releases unless stated)
+### 3.2 Non-goals
 
-- Identifying individual respondents, by any role. Tracking individuals over time (D-13).
-- Payroll, HR (iHRIS), HMIS or clinical integration; patient data (A-10).
-- Diagnosis, clinical screening, fitness-to-practise assessment, or regulated financial advice (S1 §4, §6; S5).
-- Facility rankings or league tables (S1 §9). A composite index is not built in R1 (D-10).
-- Invoicing and payments (D-08).
-- Generating or sending letters in the name of SHHMU or any government body (A-12).
+Identifying respondents; individual tracking (D-13); HR, payroll, HMIS or clinical integration; patient data; diagnosis, clinical screening or regulated financial advice; clinical alerting or emergency response (SOT-09); facility rankings or league tables; invented weights, thresholds or interpretations (SOT-20); automatic commercial commitments or invoicing (SOT-06); generating letters in a government body's name; real personal data before governance gates (SOT-14).
 
 ## 4. Users
 
-Summarised; the full matrix is in [USER_ROLES_AND_PERMISSIONS.md](USER_ROLES_AND_PERMISSIONS.md).
-
-| Persona | Needs | Release |
-|---|---|---|
-| Public visitor (hospital leader, partner, health worker, journalist) | Understand NCCI, the pillars and how to take part; contact the team | R1 |
-| Staff respondent | Answer quickly, anonymously, on their own phone or with help; get support contacts | R1 |
-| Enumerator | Collect assisted interviews offline on a tablet | R1 |
-| Facility focal person | Set up the facility profile; watch response rates; share survey links and QR posters | R1 |
-| Facility leadership (executive sponsor, medical superintendent, in-charge) | See the facility's results and baseline report | R1 |
-| Client group viewer (e.g. KCCA health directorate) | See results across its own facilities | R1 |
-| NCCI engagement officer | Manage the pipeline, readiness, agreement and onboarding | R1 |
-| NCCI M&E analyst | Run scoring, check quality, produce reports, export de-identified data | R1 |
-| NCCI programme admin (M&E lead) | Configure facilities, rounds, instrument versions and users | R1 |
-| Oversight viewer (SHHMU, MoH) | See approved aggregate indicators and implementation status only | R2 (role defined in R1, disabled pending Q-06) |
-| Learner, facilitator, LMS admin | Courses and cohorts | R4 |
-| Hub editor, reviewer | Publish approved evidence | R3 |
+See [USER_ROLES_AND_PERMISSIONS.md](USER_ROLES_AND_PERMISSIONS.md). In summary: public visitors; staff respondents (no login); enumerators; facility focal persons; facility leadership; client-group viewers; NCCI engagement officers, M&E analysts and programme admins; oversight viewers (SHHMU, MoH — R5, role defined in R1); Knowledge Hub editors and reviewers (R2); learners, facilitators and LMS admins (R3); system administrators.
 
 ## 5. Functional requirements — Release 1
 
-Requirement IDs are referenced by the [backlog](IMPLEMENTATION_BACKLOG.md) and [acceptance criteria](ACCEPTANCE_CRITERIA.md).
-
-### 5.1 Public website (`WEB`)
+### 5.1 Public website — System C front end (`WEB`)
 
 | ID | Requirement |
 |---|---|
-| WEB-01 | Pages for every route in the current navigation (`src/lib/nav.ts`): Home, About (incl. problem, governance, pilot portfolio), The Four Pillars, one page per pillar, How It Works, For Facilities, Support Directory (information only, D-20), Beyond Training, Resources, Contact. |
-| WEB-02 | Pillar content comes from one shared pillar configuration (codes P1–P4), so names update in one place (D-01). |
-| WEB-03 | All programme claims carry status labels: "proposed", "pending confirmation", "indicative". Nothing implies government endorsement or approved funding (S1 cover note; D-18). |
-| WEB-04 | Contact form and facility expression-of-interest form, posting to the platform API (D-20). Spam protection without third-party trackers. A clear privacy notice. |
-| WEB-05 | A "Sign in" link to the platform. The public site itself has no authenticated content. |
-| WEB-06 | Static build, no client-side JavaScript required for reading; mobile-first; WCAG 2.2 AA. |
-| WEB-07 | A clear statement that NCCI does not diagnose, treat or give regulated advice (existing footer text is kept). |
+| WEB-01 | Pages for every navigation route: Home; About (problem, approach, governance — proposed, pilot design); The Four Pillars + one page per pillar; How It Works (operating cycle, configurable packages, shift-based delivery); For Institutions (participation journey); The Digital Ecosystem (three systems); Support Directory (information only); Resources; Contact. |
+| WEB-02 | Pillars, systems, cycle and packages are rendered from `packages/config` (one source). |
+| WEB-03 | Status labels on claims ("proposed", "candidate", "indicative", "to be verified"). No government endorsement implied; no government logos unless partner branding is activated after written authorisation (SOT-10). No prices. |
+| WEB-04 | Expression-of-interest and contact forms posting to the platform intake API. No third-party trackers. Privacy notice. Works without JavaScript. |
+| WEB-05 | Previews for Mbarara (clearly labelled): Knowledge Hub preview (structure only, no fabricated stories); Learning Academy preview (S1 proposed catalogue, labelled "proposed"). |
+| WEB-06 | Static, mobile-first, WCAG 2.2 AA, self-hosted fonts, canonical domain `nccipartners.com`. |
 
-### 5.2 Platform foundation (`PLT`)
-
-| ID | Requirement |
-|---|---|
-| PLT-01 | Single sign-on via the identity provider (D-05); TOTP MFA required for NCCI admin, analyst and engagement roles. |
-| PLT-02 | Role-based access with **facility scope**: every authorised read and write is checked against the user's role and facility or client-group scope, on the server. |
-| PLT-03 | Audit log of sign-ins, permission changes, every raw-data read, every export and report download. Append-only. |
-| PLT-04 | Facility registry: facility, level, owner (MoH, KCCA, district, other), district/region, client group, departments, status, candidate or confirmed. |
-| PLT-05 | Reference configuration: pillars, facility levels, delivery days per level (D-17), fee schedule (D-08), engagement stages. |
-| PLT-06 | Synthetic data seeding: a deterministic generator for facilities, departments, users, engagement records and survey responses. Every synthetic record is flagged `is_synthetic = true` and labelled in the UI. |
-
-### 5.3 Hospital engagement workflow (`ENG`)
-
-Stages are derived from S1 §13, S5 §7, S6 and S3.
+### 5.2 Shared administration layer (`PLT`)
 
 | ID | Requirement |
 |---|---|
-| ENG-01 | Pipeline stages: Candidate → Invitation issued → Briefing scheduled → Briefing held → Readiness assessment → Data & safeguarding arrangements agreed → Agreement signed → Onboarding (30-day sprint) → Baseline open → Baseline closed → Report delivered → Validation & priorities agreed. Terminal states: Declined, Paused, Withdrawn — each with a recorded reason. |
-| ENG-02 | Each stage transition records date, user and note; required fields per stage (e.g. "Invitation issued" requires the SHHMU letter reference and date — A-12; the addressee follows S6's rules by level). |
-| ENG-03 | Contacts per facility: executive sponsor, focal person, pillar focal persons (S3 Schedule C). Work contact details only. |
-| ENG-04 | Readiness record (D-26): profile, readiness checklist, cohort plan (cohorts A/B/C, group sizes, night-duty adaptations), module commitment (committed / scheduled per quarter; P1 always first, enforced), focal team, budget lines applied. |
-| ENG-05 | Generate draft Schedules A–D of the Annual Participation Agreement as a document from the readiness record. The fee is looked up from the fee schedule by level and module count (S4). Output is marked "Draft — subject to legal review". |
-| ENG-06 | Record the signed agreement: reference (`NCCI/APA/[facility code]/[nn]`), date, commencement date, committed modules; attach the signed PDF (stored privately). |
-| ENG-07 | Data-sharing agreement and data-access matrix recorded as complete before a baseline wave can be opened for that facility (gate, S3 cl. 13). |
-| ENG-08 | Onboarding checklist for the 30-day sprint (S1 §13, weeks 1–4). |
-| ENG-09 | Pipeline dashboard: count per stage, time in stage, overdue follow-ups, non-participation reasons. **Not visible to oversight or facility roles** (D-08). |
+| PLT-01 | Keycloak OIDC sign-in; TOTP for privileged roles; respondents never authenticate. |
+| PLT-02 | RBAC with institutional scope (facility, client group, all) checked server-side on every request; RLS as defence in depth. |
+| PLT-03 | Append-only, hash-chained audit log of sign-ins, permission changes, raw-data reads, exports and downloads. |
+| PLT-04 | Institution registry: name, type/level, owner, district, region, client group, departments, status. |
+| PLT-05 | **Institutional candidate register**, separate from the registry, holding the proposed pilot sites (SOT-16) with verification status; never linked to statistics. |
+| PLT-06 | Versioned configuration: pillars, systems, engagement stages (configurable), delivery packages (configurable), fee schedule versions (configurable, none active by default), aggregation policies, programme policy (Pillar I recommend/enforce), branding. |
+| PLT-07 | Synthetic data generator (fictional institutions), synthetic flags and banners; environment assertions. |
+| PLT-08 | Governance gate register; real-data collection disabled until all gates pass (SOT-14). |
 
-### 5.4 Baseline assessment tool (`ASM`)
-
-Detailed in S2; this list is the product contract.
+### 5.3 Engagement pipeline (`ENG`)
 
 | ID | Requirement |
 |---|---|
-| ASM-01 | Instrument defined as XLSForm in Git, one file per version, semver; six blocks in order: A Consent, B Respondent profile, C P1, D P4, E P2, F P3. 60–70 items, 15–20 minutes. |
-| ASM-02 | Every item has a stable code (e.g. `P1_WHO5_03`) and metadata: pillar, scale, type, min, max, reverse-scored, sensitive. Item metadata is loaded into the database from the XLSForm; scoring reads metadata, not code. |
-| ASM-03 | Consent "No" ends the survey and stores nothing. |
-| ASM-04 | No item asks for name, phone, staff ID, exact age or exact salary. No free-text items. Banded profile answers only. Sensitive items have "Prefer not to say". |
-| ASM-05 | Two collection routes, same form: self-complete via a per-facility link/QR (ODK Web Forms/Enketo, offline after load) and enumerator-assisted via ODK Collect (offline, daily sync). |
-| ASM-06 | No IP address, device ID, GPS, phone number or submitter identity reaches the platform database. Stripped at ingest and verified by an automated test. |
-| ASM-07 | Department selection from the facility's own list, set by facility parameter in the link. |
-| ASM-08 | Closing screen shows support contacts configured for the facility (D-12). |
-| ASM-09 | Facility profile form, completed once per round by the focal person: establishment vs staff in post by cadre; shift system; staff services (counselling, staff clinic, SACCO); staff facilities (rest room, water, meals). |
-| ASM-10 | Survey rounds ("waves"): baseline, Q1–Q4, midline, endline; one instrument version per wave; per-facility window of 2–3 weeks. Opening a wave for a facility requires ENG-07. |
-| ASM-11 | Ingestion: hourly sync from ODK Central into the platform database (long-format answers); idempotent; duplicate flagging for the analyst. |
-| ASM-12 | Instrument versions are immutable once published. A reworded item gets a new code. |
+| ENG-01 | Default stages (SOT-08): Candidate institution → Initial engagement → Leadership orientation → Readiness assessment → Participation approval → Data-sharing arrangements → Workforce baseline → Findings review → Recommendations → Institutional action plan → Intervention implementation → Continuous learning → Follow-up monitoring → Programme documentation. Terminal: Declined, Paused, Withdrawn (with reason). **Stages are configurable** (add, rename, reorder, required fields) by the programme admin. |
+| ENG-02 | Each transition records date, user, note and stage-specific fields (e.g. SHHMU letter reference for invitations, recorded but never generated — A-12). |
+| ENG-03 | Institutional contacts (work details) and meetings (orientation, findings review, quarterly review). |
+| ENG-04 | "Participation approval" records the **institution's own** approval reference; the software never marks an institution as approved on its own (S0 §9). |
+| ENG-05 | Package selection from configured packages; any fee shown comes from an **explicitly selected, active fee version**, labelled "indicative — subject to the institution's own approval and procurement". No automatic commitment. |
+| ENG-06 | Data-sharing gate: the data-sharing agreement and access matrix are recorded before any baseline window can open. |
+| ENG-07 | Pipeline dashboard (NCCI engagement and admin only): counts by stage, time in stage, overdue follow-ups, reasons for non-participation (S1 §13). |
+| ENG-08 | Configurable onboarding checklist (default: the 30-day sprint, S1 §13). |
 
-### 5.5 Scoring and dashboards (`DSH`)
+### 5.4 Readiness assessment (`RDY`)
 
 | ID | Requirement |
 |---|---|
-| DSH-01 | Scoring job (nightly and on demand) implements S2 §6 exactly: item rescale to 0–100 with reversal; scale mean if ≥80% of items answered; respondent pillar score = mean of scale scores; facility pillar index = mean of respondent pillar scores, with n and 95% CI; standard scale scores (WHO-5 ×4, CBI mean) kept alongside. |
-| DSH-02 | Disclosure control in the scoring job, not only the UI: any figure with n<5 is stored as suppressed with no value; secondary suppression per D-11. |
-| DSH-03 | Dashboards read only the `score` tables and response counts. They never read raw answers. Enforced by database permissions. |
-| DSH-04 | Facility dashboard: four pillar indices with n and CI; response rate against staff in post; five weakest items; breakdown by department and cadre (suppressed); change from the previous round. |
-| DSH-05 | Response tracker (focal person, during the window): responses by department against staff count, hourly, no scores. |
-| DSH-06 | Programme view (NCCI admin, analyst): all facilities side by side; filters by level, owner, client group; trends across rounds. Sorted alphabetically by default, never by score (no ranking, S1 §9). |
-| DSH-07 | Client-group view: the programme view limited to the group's facilities. |
-| DSH-08 | Every figure shows its n and data date. Synthetic data is labelled on every page and in every export. |
-| DSH-09 | Accessible charts: every chart has a table alternative; colour is never the only encoding. |
+| RDY-01 | A configurable, versioned checklist instrument (institutional, not personal): leadership commitment, focal team, protected time, existing HR/OHS/welfare/CME/QI structures, referral pathways, data access, venue and logistics, budget lines identified, digital readiness. Items are grouped by pillar and by cross-cutting area. |
+| RDY-02 | Each item: status (in place / partial / not in place / unknown), note, and an evidence reference (an evidence file upload comes in R4). |
+| RDY-03 | Readiness summary per pillar and area, with no invented scoring weights: counts by status only, unless M&E approves a method. |
+| RDY-04 | Completed by the NCCI engagement officer with the focal person; visible to the institution's leadership. |
 
-### 5.6 Reports and exports (`RPT`)
+### 5.5 Workforce baseline and ODK (`ASM`)
 
 | ID | Requirement |
 |---|---|
-| RPT-01 | Baseline report PDF per facility and wave from one fixed template: summary, response rate and limitations, four pillar indices, weakest items, suppressed breakdowns, focus areas (D-22), methodology and confidentiality notes. |
-| RPT-02 | Generated from the same score data and components as the dashboard; figures match exactly. |
-| RPT-03 | Report status: Draft (analyst) → Reviewed (M&E lead) → Released (visible to the facility). Only Released reports are visible to facility roles. |
-| RPT-04 | Each PDF is watermarked with facility, wave, version, generation timestamp and "Confidential — for [facility] leadership". Downloads are audited. |
-| RPT-05 | De-identified analyst export (CSV and XLSX) with a codebook generated from item metadata. Analyst and admin roles only; MFA; audited. Suppression does not apply to respondent-level de-identified data, which is why access is restricted. |
-| RPT-06 | Target: report available within 48 hours of the window closing (S2). |
+| ASM-01 | Instrument as XLSForm in Git, versioned (semver); blocks: Consent, Profile, then one block per pillar. Draft `0.1.0-draft` until M&E sign-off (D-09). |
+| ASM-02 | Item metadata (code, pillar, scale, min, max, reverse, sensitive, scored) imported to `assess.item`; scoring reads metadata. |
+| ASM-03 | Consent "No" ends the form with no submission. |
+| ASM-04 | No identifying items, no free text, banded profile, "Prefer not to say" on sensitive items. |
+| ASM-05 | Self-complete via a per-facility token link and QR; enumerator route via ODK Collect; offline-capable. |
+| ASM-06 | Ingest allow-list per ODK_INTEGRATION §4; disallowed fields quarantine the submission. |
+| ASM-07 | Closing screen shows approved support information to **all** respondents (SOT-09). |
+| ASM-08 | Facility profile form (establishment vs in post by cadre, shift system, staff services, staff facilities). |
+| ASM-09 | Waves (baseline, follow-up, midline, endline) with per-facility windows; non-synthetic windows require all governance gates. |
+| ASM-10 | Hourly sync, idempotent; quality review (duplicates, speeders, response > staff in post). |
+
+### 5.6 Scoring and aggregation (`SCR`)
+
+| ID | Requirement |
+|---|---|
+| SCR-01 | Scoring method `sm-0.1` per S2 §6: rescale to 0–100 with reversal; scale mean if the completeness rule is met (80%, configurable in the method); respondent pillar score = mean of scale scores; facility pillar index = mean, with n and 95% CI; published scale scores kept alongside. No composite; no clinical cut-offs. |
+| SCR-02 | Aggregation policy applied in the scoring job (ADR-007): minimum cell (provisional 5), secondary suppression, one breakdown dimension, allowed dimensions, minimum groups. |
+| SCR-03 | Each score row records the method version and policy version; re-scoring is deterministic. |
+| SCR-04 | `METHOD.md` per method version for M&E review; hand-calculated fixtures. |
+
+### 5.7 Dashboards (`DSH`)
+
+| ID | Requirement |
+|---|---|
+| DSH-01 | Facility dashboard: four pillar indices (n, CI), response rate, weakest items, precomputed breakdowns only, change from the previous wave; readiness summary; recommendation and action status. |
+| DSH-02 | Response tracker: counts by department, hourly, no scores. |
+| DSH-03 | Programme view (NCCI) and client-group view: alphabetical, no ranking; filters by type, owner, group. |
+| DSH-04 | Every figure shows n, data date, method and policy version; synthetic banner where applicable; accessible charts with tables. |
+| DSH-05 | Dashboards read `analytics` and `improve` only; never `assess`. |
+
+### 5.8 Reports (`RPT`)
+
+| ID | Requirement |
+|---|---|
+| RPT-01 | Institutional assessment report (PDF) per facility and wave: summary; response rate and limitations; readiness summary; four pillar indices; weakest items; suppressed breakdowns; findings; recommendations (from the register); methodology; confidentiality; contribution-not-attribution statement. |
+| RPT-02 | Draft → Reviewed → Released → Withdrawn; two-person rule; watermark; SHA-256; audited downloads. |
+| RPT-03 | De-identified export for analysts (CSV/XLSX + codebook), MFA re-prompt, audited, expiring. |
+
+### 5.9 Recommendations and actions — lightweight (`IMP`)
+
+| ID | Requirement |
+|---|---|
+| IMP-01 | Recommendation register per institution: title, pillar(s), linked finding (pillar index, weakest item or readiness item), rationale, priority (high / medium / low, set by people, not computed), source wave, status (proposed → agreed at findings review → declined). |
+| IMP-02 | Action register: action linked to a recommendation, owner (role/title, not a staff ID), due date, estimated cost (optional, UGX), status (not started / in progress / done / blocked / dropped), verification note. |
+| IMP-03 | Visible to the institution's leadership and focal person and to NCCI; summarised on the dashboard and in the report. Oversight sees status summaries in R5. |
+| IMP-04 | The software suggests no recommendation automatically. It may highlight the weakest pillars and items as *prompts*; the wording is written by people (SOT-20). |
 
 ## 6. Non-functional requirements
 
 | Area | Requirement |
 |---|---|
-| Privacy | Anonymity is the core requirement (S2 §7). Data minimisation, purpose limitation, aggregate-only reporting to facilities. See [DATA_GOVERNANCE](../security/DATA_GOVERNANCE.md). |
-| Security | TLS everywhere; encryption at rest; MFA for privileged roles; least privilege at app and database level; audit log; dependency scanning; secrets never in Git. See [THREAT_MODEL](../security/THREAT_MODEL.md). |
-| Performance | Survey usable on a mid-range Android phone on 3G. Dashboard first meaningful paint under 3 s on 3G for a facility user. Public pages pass Lighthouse performance ≥90 on mobile. |
-| Offline | The survey completes fully offline after first load; enumerator app fully offline (S2). Dashboards are online-only. |
-| Accessibility | WCAG 2.2 AA for the public site, survey and dashboards. |
-| Availability | Pilot target 99% monthly during survey windows; planned maintenance outside windows. Daily encrypted backups; quarterly restore test. |
-| Localisation | English in R1; item codes language-independent (A-06). |
-| Maintainability | TypeScript throughout the platform; documented runbooks for adding a facility and opening a round (S2 handover). |
-| Observability | Structured logs without personal data; error tracking self-hosted or with personal-data scrubbing; uptime checks. |
+| Privacy | Anonymity by construction; aggregation policy; data minimisation; no real data before the gates. |
+| Security | TLS; encryption at rest; MFA for privileged roles; least privilege (app and DB); audit; dependency and secret scanning; no internal services exposed. |
+| Performance | Survey usable on mid-range Android over 3G; dashboard first paint < 3 s on 3G; public pages Lighthouse ≥ 90 on mobile. |
+| Offline | Survey fully offline after load; enumerator app offline. |
+| Accessibility | WCAG 2.2 AA everywhere. |
+| Configurability | Pillar display text, stages, packages, fees, aggregation policy, scoring method, branding and Pillar I policy are data, versioned where they affect results. |
+| Maintainability | TypeScript, ADRs, runbooks, feature status register. |
 
-## 7. Release roadmap (summary)
+## 7. Release roadmap (S0 §6; releases may overlap)
 
-Details and gating in [MVP_SCOPE.md](MVP_SCOPE.md) and [IMPLEMENTATION_BACKLOG.md](IMPLEMENTATION_BACKLOG.md).
-
-| Release | Content | Built on |
+| Release | Content | Cycle stages served |
 |---|---|---|
-| **R1 — MVP** | Public website · Engagement workflow · Baseline tool · Institutional dashboards · Baseline reports | Foundation (identity, facility registry, audit, config) |
-| R2 — Improvement cycle | Action register (owner, due date, cost, status, verification); midline/endline comparisons; leadership interview instrument; readiness evidence uploads; oversight view; quarterly scorecard | R1 facility IDs, waves, scores |
-| R3 — Knowledge & Documentation Hub | Headless CMS editorial workflow (submit → verify → privacy review → publish → withdraw); approved facility profiles; Support Directory listings, vetting and concern reporting | R1 public site, identity, audit |
-| R4 — Learning Academy | Moodle with SSO via the identity provider; cohorts mapped to facility IDs; completion records (full / partial / incomplete, S3 cl. 6.4) shown in the facility dashboard | R1 identity, facility registry |
-| R5 — Integration & scale | Hospital KPI imports (existing definitions); technology-readiness workstream; n8n or API integrations; additional facilities and clients | All of the above |
+| **M0 — Mbarara demonstration** (by 15 Dec 2026) | Working vertical slice on synthetic data: see [MBARARA_DEMONSTRATION.md](MBARARA_DEMONSTRATION.md) | Illustrates the whole cycle |
+| **R1 — Foundation, Engagement and Baseline** | Public website · shared auth · institution registry + candidate register · engagement pipeline · readiness assessment · baseline collection · ODK integration · scoring engine · institutional dashboards · assessment reports · basic recommendation register · basic action register | Monitor, Assess, Diagnose, Recommend, (start) Implement |
+| **R2 — Knowledge & Documentation Hub** | Headless CMS compatible with Astro (Payload or Directus — D-21); structured collections; activity documentation; hospital profiles; media library; publications; resources; impact stories; editorial workflow; publication approvals | Document |
+| **R3 — Learning Academy** | Supported Moodle; NCCI branding; Keycloak SSO; four pillar course categories; approved course shells (no fabricated content); institutional cohorts; enrolment; progress; completion sync | Develop |
+| **R4 — Institutional Implementation Management** | Comprehensive action plans; intervention catalogue; implementation packages; budget management; training schedules; staff cohorts; programme management; quarterly reviews; evidence management | Implement, Follow up |
+| **R5 — National Monitoring & Programme Intelligence** | Authorised oversight dashboards; cross-institutional monitoring; midline/endline comparisons; indicator management; hospital KPI integrations; national reporting; workflow automation (n8n); programme evaluation | Follow up, Scale |
 
-## 8. Risks (product level)
+## 8. Product risks
 
-See [THREAT_MODEL](../security/THREAT_MODEL.md) for security risks and [MVP_SCOPE](MVP_SCOPE.md) §6 for delivery risks. The top product risks are:
-
-1. **Loss of staff trust** if anything looks traceable. Mitigation: no identifiers stored, suppression in the scoring job, visible confidentiality statements, no manager access to the tracker beyond counts.
-2. **Instrument not signed off in time** (D-09). Mitigation: build on the draft instrument; the swap is a data change.
-3. **Governance unresolved** (D-06, D-14, D-15, D-16). Mitigation: these block only real data, not the synthetic build.
-4. **Perceived government endorsement or coercion** (S6). Mitigation: D-18 branding fix; "participation is voluntary" and the procurement sentence kept in all engagement outputs.
+1. Loss of staff trust → anonymity by construction, aggregation policy, visible confidentiality statements.
+2. Unvalidated instrument or method → draft labels; M&E sign-off; versioned methods.
+3. Governance unresolved → blocks real data only.
+4. Perceived endorsement or coercion → SOT-10 branding; oversight separated from commerce; "participation is voluntary".
+5. Demo results mistaken for findings → fictional institutions, banners, "illustrative" labels everywhere (D-19).

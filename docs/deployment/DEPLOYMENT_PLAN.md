@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | **Draft v0.1. Nothing is deployed to production in Phase 0 or during the R1 build.** |
+| Status | **v0.2 (2 December 2026). Nothing is deployed to production.** No external communications are activated without approval. |
 | Date | 2 December 2026 |
 | Related | [Architecture](../architecture/SYSTEM_ARCHITECTURE.md) · [Threat model](../security/THREAT_MODEL.md) · [Data governance](../security/DATA_GOVERNANCE.md) · Decisions D-06, D-07, D-24 |
 
@@ -91,3 +91,12 @@ Note: the public website is static and holds no personal data, so it could be pu
 | Domains or DNS changes | None |
 | Real data | None |
 | Infrastructure provisioned | None |
+
+## Additions in v0.2
+
+- **Environments:** `local`, `ci`, `demo`, `staging`, `production`. **`demo`** is the Mbarara demonstration (M0) on the presenter's laptop. It holds synthetic data only (DB trigger), works offline and is used only by the presenter. Demo-mode sign-in is available only if D-30 is approved, and the setup is ready by 14 December 2026 (D-33 pending). Staging is synthetic-only and access-restricted, and is provisioned only when approved.
+- **Domain map (ADR-006):** `nccipartners.com`, `assess.`, `admin.`, `learn.`, `auth.` (Keycloak), and `api.` only if needed. ODK Central, n8n, the CMS admin, the database and object storage are never publicly exposed. Only the survey paths are proxied through `assess.`. The legacy `ncci-uganda.org` domain is not used.
+- **Node.js:** Astro 7.4.x (patched for a security advisory) requires Node ≥ 22.23.4. `.nvmrc` pins 22.23. On machines with older Node, use `npm run build:web:npx-node`, which runs a project-local Node through npx and changes nothing system-wide.
+- **Local services without Docker:** tests and the local or demo database use PGlite (`npm run db:seed:pglite`). Where Docker is available, Docker Compose (`infra/compose/docker-compose.local.yml`) provides Postgres, Keycloak and Mailpit, bound to `127.0.0.1` only.
+- **CI:** `.github/workflows/ci.yml` runs the dependency audit, type-check, website build, all tests and the secret and synthetic-data guards on every pull request and every push to `main`. CI deploys nothing.
+- **Destructive infrastructure operations:** none are scripted. Database scripts refuse `staging` and `production`.

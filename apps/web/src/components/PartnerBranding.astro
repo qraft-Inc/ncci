@@ -1,0 +1,21 @@
+---
+/**
+ * Institutional partner branding (SOT-10, D-18).
+ * Renders ONLY partners that are activated AND have a recorded written authorisation.
+ * With the default configuration this renders nothing.
+ */
+import { activePartnerBranding } from "@ncci/config";
+
+const partners = activePartnerBranding();
+---
+
+{partners.length > 0 && (
+  <section aria-label="Institutional partners" class="mt-6 flex flex-wrap items-center gap-6">
+    {partners.map((p) => (
+      <div class="flex items-center gap-2 text-xs text-muted">
+        {p.logoPath && <img src={p.logoPath} alt={p.name} class="h-10 w-auto" />}
+        <span>{p.name} (authorisation {p.authorisationReference})</span>
+      </div>
+    ))}
+  </section>
+)}

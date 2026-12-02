@@ -1,0 +1,13 @@
+{
+  "name": "@ncci/synthetic-data",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Deterministic synthetic demonstration data. Fictional institutions only.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@ncci/config": "*"
+  }
+}

@@ -1,95 +1,118 @@
-# Assumptions, Open Questions and Decisions Requiring Approval
+# Assumptions, Open Questions and Decisions
 
 | | |
 |---|---|
-| Status | **Draft v0.1 — for programme lead review** |
+| Status | **v0.2 — updated after the programme lead's Phase 0 approval (2 December 2026)** |
 | Date | 2 December 2026 |
-| Phase | Phase 0 (planning). No production code, no deployment, synthetic data only. |
-| Related | [PRD](../product/PRD.md) · [MVP scope](../product/MVP_SCOPE.md) · [Architecture](../architecture/SYSTEM_ARCHITECTURE.md) |
+| Phase | Sprint 0 authorised. Synthetic data only. No production deployment. No real personal data. |
+| Related | [Source-of-truth register](SOURCE_OF_TRUTH.md) · [ADRs](adr/) · [PRD](../product/PRD.md) · [MVP scope](../product/MVP_SCOPE.md) · [Feature status](../product/FEATURE_STATUS.md) |
 
-This register is the single place where decisions, assumptions and open questions are tracked. Other documents cite items by ID (`D-xx`, `A-xx`, `Q-xx`). When a decision is made, record the outcome, date and approver here and do not delete the row.
+This register logs every decision, assumption and open question. Other documents cite items by ID (`D-xx`, `A-xx`, `Q-xx`). Decided items keep their row with the outcome, date and approver. The authoritative programme facts that result from these decisions are kept in [SOURCE_OF_TRUTH.md](SOURCE_OF_TRUTH.md).
 
-## 1. Source documents reviewed
+## 1. Requirements baseline
 
-| Ref | Document | Date | Used for |
+The combined programme and product requirements baseline is (Approval §13):
+
+1. **The original Master Development Brief prompt.** It is not available as a file. Only its Phase 0 instruction was supplied in this workstream (see Q-01).
+2. **The NCCI Final Master Concept Note, December 2026 (S1).** The primary authoritative programme reference.
+3. **The Phase 0 Approval and Strategic Direction instruction, 2 December 2026 (S0).**
+
+Older documents (S2–S9) are reference material. Where they conflict with S1 or S0, S1 and S0 prevail; the conflict is recorded in the source-of-truth register and is not allowed to block development.
+
+## 2. Source documents
+
+| Ref | Document | Date | Status |
 |---|---|---|---|
-| S1 | NCCI Master Concept Note (Final) | Dec 2026 | Pillars, digital ecosystem, governance, data governance, roadmap — **treated as the highest-authority programme source** |
-| S2 | NCCI Baseline Tool — Developer Guide | 6 Nov 2026 | Baseline instrument, data model, scoring, suppression, roles, stack, acceptance criteria |
-| S3 | NCCI Annual Participation Agreement v3 | Oct 2026 | Engagement lifecycle, modules, scorecard, confidentiality, data protection, schedules A–D |
-| S4 | NCCI Programme Fees Sheet v3 | Oct 2026 | Fee configuration by level and module count |
-| S5 | NCCI Hospital Executive Brief v2 | Oct 2026 | Engagement steps, staff protection commitments |
-| S6 | NCCI Hospital Introduction Letter (HMU) v4 | Oct 2026 | Invitation stage, independence concern, addressing rules |
-| S7 | NCCI Readiness and Budget Workbook v1 — Guide | Sep 2026 | Readiness stage data (Profile, Readiness, Cohorts, Modules, Budget, Team) |
-| S8 | Pillar 1–4 Module documents (P1 v6, P2 v5, P3 v5, P4 v4) | Oct 2026 | Module deliverables, Integrated Baseline |
-| S9 | NCCI Programme Concept Note v4; Pilot Portfolio Concept Note | Sep–Oct 2026 | Pilot portfolio (11 facilities, 5 levels) |
-| S10 | Existing repository (Astro 7 static site) | — | Public-site baseline, pillar config, design tokens |
-| S11 | Earlier prototype `FOWF/care-economy` (Next.js, Google Sheets) | — | Prior art only; not reused as a foundation (see D-02) |
+| **S0** | Phase 0 Approval and Strategic Direction (programme lead instruction) | 2 Dec 2026 | **Authoritative** (decisions) |
+| **S1** | NCCI Master Concept Note (Final) | Dec 2026 | **Authoritative** (programme) |
+| S2 | NCCI Baseline Tool — Developer Guide | 6 Nov 2026 | Reference; superseded where it conflicts with S0/S1 |
+| S3 | NCCI Annual Participation Agreement v3 | Oct 2026 | Reference; to be reconciled separately |
+| S4 | NCCI Programme Fees Sheet v3 | Oct 2026 | Reference only; fees are configurable and versioned (S0 §3) |
+| S5 | NCCI Hospital Executive Brief v2 | Oct 2026 | Reference |
+| S6 | NCCI Hospital Introduction Letter (HMU) v4 | Oct 2026 | Reference |
+| S7 | NCCI Readiness and Budget Workbook v1 — Guide | Sep 2026 | Reference |
+| S8 | Pillar 1–4 Module documents | Oct 2026 | Reference; to be reconciled separately |
+| S9 | Programme Concept Note v4; Pilot Portfolio Concept Note | Sep–Oct 2026 | Reference (candidate facilities) |
+| S10 | Existing repository (Astro 7 site) | — | Preserved; migrated to `apps/web/` |
+| S11 | Earlier prototype `FOWF/care-economy` | — | Prior art only |
 
-No file titled "NCCI Digital Ecosystem Master Development Brief" was found. The Phase 0 instruction from the programme lead is treated as that brief. **Q-01** asks for the full brief if it exists.
+## 3. Decisions
 
-## 2. Decisions requiring approval before implementation
+### 3.1 Decided
 
-Priority: **P0** blocks the start of Release 1 engineering. **P1** blocks a specific epic (named). **P2** blocks real-data collection or production only (not synthetic-data build).
-
-| ID | Decision | Options | Recommendation | Priority / blocks | Approver |
+| ID | Decision | Outcome | Date | Approver | ADR |
 |---|---|---|---|---|---|
-| **D-01** | Official name of Pillar II | (a) "Decent Work & Social Protection" — S1 Final concept note. (b) "Protection & Sustainable Work" — S2, S3, S4, S8, current website. | (a) as display name, since S1 is the latest final document; all software uses stable codes `P1`–`P4` so names are configuration. The agreement, fee sheet and P2 module documents then need re-issuing for consistency. | P0 — website copy, instrument block labels, reports | Programme lead |
-| **D-02** | Platform technology foundation | (a) Keep Astro for the public site; add a Next.js (TypeScript) platform app for engagement, dashboards, reports, in one npm-workspaces monorepo. (b) Astro SSR for everything. (c) Build on the earlier `care-economy` Next.js + Google Sheets prototype. | (a). The public site stays static and fast on low bandwidth; the platform follows S2's recommended stack. (c) is rejected: Google Sheets cannot enforce per-facility scoping, suppression or audit. | P0 | Programme lead |
-| **D-03** | Survey data collection engine | (a) Self-hosted ODK Central + ODK Web Forms/Enketo + ODK Collect (S2 option A). (b) KoboToolbox hosted. (c) Custom offline PWA. | (a), as S2 recommends. Offline sync, form versioning and on-device encryption are the riskiest parts to build. Ingestion is behind an adapter so (b) or CSV import stay possible. | P0 | Programme lead |
-| **D-04** | Language for sync and scoring jobs | (a) TypeScript worker in the monorepo, calling the ODK Central REST/OData API. (b) Python 3.12 + pyodk + pandas (S2). | (a). One language, shared types and one test suite with the dashboards. The scoring spec is small and is verified against hand calculations either way. Deviates from S2. | P1 — Epic E6 | Programme lead / M&E lead |
-| **D-05** | Identity provider | (a) Keycloak (self-hosted OIDC, TOTP MFA, roles/groups). (b) Auth.js inside the platform app. | (a). It becomes the single sign-on for the platform, a later Moodle LMS and a CMS, so later modules plug in without rebuilding auth. (b) is lighter but would be replaced when the LMS arrives. | P0 | Programme lead |
-| **D-06** | Hosting location and data residency | (a) Contabo VPS, Germany/EU (S2) — a cross-border transfer under the DPPA 2019. (b) A Uganda-based provider or government data centre. (c) Another region with an adequacy argument. | Build and stage on synthetic data anywhere (no personal data). Choose the production location only after legal advice, KCCA/MoH acceptance and the DPIA. Do not commit now. | P2 — production and real data | Programme lead + legal |
-| **D-07** | Domain | (a) `nccipartners.com` with `assess.`, `learn.`, `admin.` subdomains (S1). (b) `ncci-uganda.org` (current `astro.config.mjs`). | (a), per S1. Proposed map: `nccipartners.com` (public), `assess.` (platform: facility users), `admin.` (platform: NCCI users, same app), `forms.` (ODK Central), `id.` (Keycloak), `learn.` (reserved for LMS). Confirm domain ownership. | P1 — E9 deployment config | Programme lead |
-| **D-08** | Commercial data in the engagement workflow | (a) Track stages, module commitments, budget lines and the fee schedule as reference data. No invoicing. Commercial data is hidden from oversight users. (b) Include invoicing and payments. (c) Track stages only. | (a). Matches S1's separation of oversight from commercial delivery. Invoicing belongs in the contracting entity's finance system. | P1 — Epic E4 | Programme lead |
-| **D-09** | Baseline instrument content | The final items need sign-off by the M&E lead and pillar experts (S2 §3). | Build R1 against a clearly labelled **draft instrument `0.1.0-draft`** using S2's proposed scales. Swap in the signed-off instrument `1.0.0` before any real collection. Confirm licences: WHO-5, Copenhagen Burnout Inventory, CFPB short form, and the ILO/ICN/WHO/PSI workplace-violence questionnaire. | P1 — E5 (draft OK); P2 — real data | M&E lead + pillar experts |
-| **D-10** | Composite index | (a) Four pillar indices only. (b) Also a weighted overall index (the earlier prototype's "HWRI"). | (a). S1 forbids unvalidated facility rankings. A composite needs validated weights. Revisit after the pilot. | P1 — E6, E7 | M&E lead |
-| **D-11** | Disclosure control parameters | Threshold n<5 (S2). Secondary suppression. What the response tracker shows. | n<5 suppressed. **Secondary suppression**: if any cell in a breakdown is suppressed, suppress more cells until the suppressed total is ≥5 and ≥2 cells are hidden (generalises S2's complement rule). Response tracker shows counts per department, refreshed hourly, never scores. Departments with fewer than 5 staff are merged into "Other". | P1 — E6 | M&E lead + DPO |
-| **D-12** | Distress safeguard behaviour | (a) Show support contacts to **every** respondent on the closing screen, with no computed flag. (b) Compute WHO-5 on the device and show contacts only when the score is low (S2). | (a). An ODK `calculate` field is saved in the submission, so (b) would store a distress flag unless it is stripped on ingest. (a) stores nothing and supports everyone. If (b) is chosen, the field must be dropped at ingest and tested. | P1 — E5 | Pillar 1 lead + M&E lead |
-| **D-13** | Tracking individuals over time | Off (S2 default) or an optional hashed self-generated code. | Off for v1. Facility-level repeated cross-sections only. | P1 — E5 | M&E lead |
-| **D-14** | Retention of raw submissions | S2 leaves it open. | Proposal for legal review: raw answers kept for the programme period + 12 months, then deleted. Aggregate scores kept indefinitely. ODK Central's copy is deleted on the same schedule. | P2 | Programme lead + legal |
-| **D-15** | Data controller / processor roles and PDPO registration | S2 suggests the lead consortium member and the M&E member. | Needs a written determination: who is controller for survey data (NCCI contracting entity vs the facility), and who is processor (hosting, M&E partner). | P2 | Programme lead + legal |
-| **D-16** | Research use and ethics | If results will be published as research: REC approval + UNCST registration before collection (S1, S2, S3 cl. 13). | Decide before baseline. The platform supports either; consent text differs. | P2 | Programme lead |
-| **D-17** | Delivery package model | (a) Days set by level: 3 (NRH/RRH), 2 (GH), 1 (HC IV/III) — S3, S4, S5, S8. (b) Flexible 2/3/5-day packages — S1. | Store as configuration per facility level, defaulting to (a), the contractual model. Needs confirmation because S1 says otherwise. | P1 — E4 | Programme lead |
-| **D-18** | Government names and branding on the public site | The current header shows "Republic of Uganda · Health Workforce Strengthening". S1 says use of government branding is subject to authorisation. | Remove "Republic of Uganda" from the header and metadata until written authorisation exists. Keep factual, clearly "proposed" references to SHHMU/MoH. | P0 — public site | Programme lead |
-| **D-19** | Facility names in synthetic data | (a) Fictional facilities (e.g. "Demo Regional Referral Hospital A"). (b) Real candidate pilot facilities with synthetic numbers. | (a). Screenshots of synthetic scores against real hospital names could be mistaken for findings. Real candidate names appear only in the public-site portfolio text, marked "proposed". | P0 | Programme lead |
-| **D-20** | Support Directory and public forms in R1 | The site navigation already links Directory, "Apply to be listed" and "Report a concern". Forms need a backend. | R1: directory pages explain the directory and state that it is "in preparation". The contact and expression-of-interest forms post to the platform API (stored, rate-limited, no tracking). Directory listings, vetting and concern-handling are R3. | P1 — E2 | Programme lead |
-| **D-21** | Public content management | (a) Astro content collections (Markdown in Git) for R1; headless CMS later. (b) WordPress/headless CMS now (S1). | (a). The Knowledge Hub editorial workflow (S1 §11) is R3, when non-developer editors and approval stages are needed. | P1 — E2 | Programme lead |
-| **D-22** | Report "recommended module focus" rule | S2 lists it in the report. Pillar 1 is always the first module (S3 cl. 4.2). | The report lists the weakest pillar(s) and the five weakest items as *focus areas within the module sequence*, never as a change to Pillar 1 coming first. The wording template needs M&E sign-off. | P1 — E8 | M&E lead |
-| **D-23** | Repository restructure | Move the existing Astro site to `apps/web/`; add `apps/platform/`, `packages/*`. | Approve before Sprint 0. It is a file move with no content changes; git history is preserved. | P0 | Programme lead |
-| **D-24** | Ownership and maintenance after handover | NCCI, the lead consortium member or the M&E partner (S2). | Needed before production. It affects who holds admin and break-glass credentials. | P2 | Programme lead |
-| **D-25** | Facility levels and clients in scope | Fees (S4) price NRH, RRH, GH and HC IV only. HC III is in the pilot but not priced. S2 adds HC II and clinic, and a KCCA contract of 8 health centres. | Support all levels in the data model. Include client groups (e.g. KCCA) in R1 for the group view. Ask for HC III / HC II pricing (Q-05). | P1 — E3, E4 | Programme lead |
-| **D-26** | Readiness & Budget Workbook | (a) Digitise its sheets (Profile, Readiness, Cohorts, Modules, Team; Budget limited to fee and budget lines) inside the engagement workflow. (b) Keep it in Excel; upload the file. | (a) for the structured parts, so Schedules A–D can be generated. NCCI's internal costing is never stored in hospital-visible records (S7). | P1 — E4 | Programme lead |
-| **D-27** | ODK form encryption | On: each submission is encrypted on the device; the sync job needs the private key. Off: rely on TLS + disk encryption. | On for production; the key is held only by the worker's secret store. Synthetic/staging can run unencrypted. | P2 | M&E lead + DPO |
-| **D-28** | Additional assessment instruments | S1 names three instruments: workforce questionnaire, institutional readiness checklist with documentary evidence, and leadership interview. S2 builds the questionnaire + facility profile. | R1: questionnaire + facility profile (S2) + readiness checklist (in the engagement workflow, no evidence uploads). The leadership interview and evidence uploads go in R2. | P1 — E5 | M&E lead |
+| **D-01** | Pillar II name | **Approved: "Decent Work & Social Protection".** Occupational safety, rest-cycle management and sustainable working conditions are intervention areas within Pillar II. Pillar names are fixed and identical everywhere. | 2 Dec 2026 | Programme lead | — (programme fact, SOT-01) |
+| **D-02** | Technology stack | **Approved:** keep the Astro public website; Next.js + TypeScript for the programme application; PostgreSQL; established open-source systems over rebuilding. | 2 Dec 2026 | Programme lead | [ADR-001](adr/ADR-001-monorepo-and-stack.md) |
+| **D-03** | Survey collection | **Approved:** self-hosted ODK Central, offline where appropriate. The integration architecture, security model, sync and data lifecycle are documented in [ODK_INTEGRATION.md](../architecture/ODK_INTEGRATION.md). | 2 Dec 2026 | Programme lead | [ADR-002](adr/ADR-002-odk-central.md) |
+| **D-04** | Scoring language | **Approved: TypeScript**, on condition that the methodology is versioned, transparent, configurable, comprehensively tested and independently reviewable by M&E. No invented clinical thresholds, pillar weights or interpretations. | 2 Dec 2026 | Programme lead | [ADR-003](adr/ADR-003-typescript-scoring.md) |
+| **D-05** | Identity provider | **Approved: Keycloak** as central IAM; MFA for privileged users; institutional scopes; future SSO with Moodle and the CMS. Survey respondents never authenticate. | 2 Dec 2026 | Programme lead | [ADR-004](adr/ADR-004-keycloak.md) |
+| **D-07** | Domain | **Confirmed: `nccipartners.com`.** Map: root (public site + Knowledge Hub), `assess.`, `admin.`, `learn.`, `auth.`, `api.` (only if a separate API endpoint is needed). ODK Central, n8n and CMS administration use secured access arrangements, not open public subdomains. `ncci-uganda.org` references removed. | 2 Dec 2026 | Programme lead | [ADR-006](adr/ADR-006-domains-and-service-exposure.md) |
+| **D-12** | Support contacts | **Approved:** approved support information is shown to **all** respondents; never conditional on a score; no clinical alerting or emergency-response mechanism. | 2 Dec 2026 | Programme lead | — (SOT-09) |
+| **D-17** | Delivery model | **Superseded by S0 §3:** intervention packages are configurable (2-, 3-, 5-day; shift-based; action planning; follow-up; continuous learning; quarterly reviews). The older level-based 3/2/1-day arrangement is **not** hardcoded; it may be added as a configurable option only after programme approval. | 2 Dec 2026 | Programme lead | — (SOT-05) |
+| **D-08** | Commercial data | **Revised:** fees are configurable and versioned; the S4 Fees Sheet is not permanently authoritative. The engagement workflow never creates commercial commitments automatically or implies institutional approval. No invoicing. Commercial data is invisible to oversight roles. | 2 Dec 2026 | Programme lead | — (SOT-06) |
+| **D-18** | Government branding | **Approved:** remove wording, logos or design elements implying government endorsement; keep the NCCI brand; provide configurable institutional partner branding, **off by default**, that can be activated after written authorisation. | 2 Dec 2026 | Programme lead | — (SOT-10) |
+| **D-19** | Synthetic data | **Approved:** fictional facilities and synthetic workforce records in demo, dev and test. Real proposed pilot facilities are kept in a separate **institutional candidate register** with no fabricated statistics attached. | 2 Dec 2026 | Programme lead | [ADR-005](adr/ADR-005-data-separation-and-synthetic-data.md) |
+| **D-23** | Repository layout | **Approved:** migrate the Astro site to `apps/web/`, preserving functionality, assets, URLs and design; create a recoverable baseline first (tag `baseline/pre-sprint0`). | 2 Dec 2026 | Programme lead | [ADR-001](adr/ADR-001-monorepo-and-stack.md) |
+| **D-11** | Disclosure threshold | **Partly decided:** aggregate-only reporting to leadership and oversight is approved. The threshold of 5 is **provisional**; the final value is set by the data governance and methodology review. The scoring engine reads a **versioned aggregation policy** (config, not code). Safeguards required against repeated filtering, small groups, cross-tabulation, differencing, free text, metadata and unauthorised exports. | 2 Dec 2026 | Programme lead | [ADR-007](adr/ADR-007-aggregation-policy.md) |
+| **D-29** | "Pillar I first" rule | **Decided as configurable:** Pillar I is the *recommended* starting intervention. The software enforces nothing irreversible unless the programme owner explicitly confirms the rule; prioritisation can be driven by assessment across all four pillars. Implemented as a policy flag (`pillar1_first: "recommend" | "enforce"`, default `recommend`). | 2 Dec 2026 | Programme lead | — (SOT-07) |
+| **D-31** | Release roadmap | **Revised (S0 §6):** R1 Foundation, Engagement and Baseline (incl. readiness assessment, lightweight recommendation and action registers) · R2 Knowledge & Documentation Hub · R3 Learning Academy · R4 Institutional Implementation Management · R5 National Monitoring & Programme Intelligence. Releases may overlap. | 2 Dec 2026 | Programme lead | — |
+| **D-32** | Mbarara demonstration milestone | **Added (S0 §7):** a demonstration milestone before the 16–18 December 2026 engagement at Mbarara RRH, synthetic data only, clearly labelled. See [MBARARA_DEMONSTRATION.md](../product/MBARARA_DEMONSTRATION.md). | 2 Dec 2026 | Programme lead | — |
 
-## 3. Assumptions
+### 3.2 Pending
+
+| ID | Decision | Recommendation | Blocks | Approver |
+|---|---|---|---|---|
+| D-06 | Hosting jurisdiction and international transfers | Pending professional review. Build and demo on synthetic data only. | Real data, production | Programme lead + legal |
+| D-09 | Final baseline instrument items and scale licences | Build against a labelled draft; M&E and pillar experts sign off v1.0.0. | Real data | M&E lead + pillar experts |
+| D-10 | Composite index | None. No weights are invented (S0 D-04 condition). | — | M&E lead |
+| D-11b | Final aggregation threshold and policy parameters | Provisional policy `agg-0.1-provisional`: min cell 5; secondary suppression; one breakdown dimension at a time; no free text. | Real data | Data governance + M&E review |
+| D-13 | Individual tracking over time | Off. | — | M&E lead |
+| D-14 | Retention | Proposal in DATA_GOVERNANCE §7, pending legal review. | Real data | Programme lead + legal |
+| D-15 | Controller/processor roles; PDPO registration | Pending legal review. | Real data | Programme lead + legal |
+| D-16 | Research ethics (REC, UNCST) | Pending. | Real data | Programme lead |
+| D-21 | Headless CMS for R2 | Evaluate in R2; provisional recommendation: **Payload CMS** (TypeScript, Next.js-native, PostgreSQL, drafts/versions, field-level access control) as a separate `apps/cms`, with Astro reading published content at build time. Directus is the alternative. See SYSTEM_ARCHITECTURE §7.1. | R2 | Programme lead |
+| D-22 | Wording of report recommendations and focus areas | Template wording needs M&E sign-off; no automated clinical interpretation. | Report release (real data) | M&E lead |
+| D-24 | Ownership and maintenance after handover | Needed before production. | Production | Programme lead |
+| D-25 | Institution types and client groups beyond the pilot (HC II, clinic, KCCA) | Supported in the data model; no pricing assumed. | — | Programme lead |
+| D-26 | Readiness assessment content | Build a configurable checklist from S1 §9 (institutional readiness with documentary evidence) and S7 sheets; final items approved by the programme team. | Real use | Programme lead |
+| D-27 | ODK form encryption | On for production; off for local/demo. | Production | M&E lead + DPO |
+| D-28 | Leadership interview instrument | R1 data model supports it; content pending. | — | M&E lead |
+| D-30 | **Demo-mode sign-in for the Mbarara demonstration** | Allow a role-switcher sign-in **only** when the database is synthetic-only and `NCCI_ENV=demo` or `local`; it is impossible to enable in production (startup assertion). Keycloak remains the real path. Needed because the demo laptop may not run Keycloak. | Mbarara demo | Programme lead |
+| D-33 | Where the Mbarara demo runs | **Recommendation: on a presenter's laptop (local build, synthetic data, offline-capable)**; no internet deployment. A private, access-restricted staging URL needs separate approval. | Mbarara demo | Programme lead |
+| D-34 | Institutional partner branding activation | Off until written authorisation for each partner (SHHMU, MoH etc.) is recorded. | — | Programme lead |
+
+## 4. Assumptions
 
 | ID | Assumption | If wrong |
 |---|---|---|
-| A-01 | S1 (Final, Dec 2026) overrides earlier documents where they conflict, except contractual terms in S3/S4, which stay authoritative for engagement until re-issued. | Re-check D-01, D-17. |
-| A-02 | The four pillars are fixed: P1 Wellbeing & Mental Resilience; P2 (name per D-01); P3 Socio-Economic Wellbeing & Security; P4 Professional Growth, Leadership & Innovation. Standard delivery order P1 → P4 → P2 → P3, with P1 always first. | Pillar config changes only (codes are stable). |
-| A-03 | The three digital systems (Monitoring & Assessment, Learning Academy, Knowledge Hub) are enablers, not pillars. Healthcare technology is a cross-cutting workstream, not a fifth pillar (S1). | — |
-| A-04 | No respondent is ever identifiable to any role, including NCCI admins (S2 §2). | Fundamental redesign. |
-| A-05 | Census, not sample: every in-scope staff member is invited (S2 §5). Response-rate denominators come from staff in post per department in the facility profile. | Scoring weights would be needed. |
-| A-06 | English only for R1. A Luganda translation only if the pilot shows a need, using the same item codes. | Adds a translation workflow. |
-| A-07 | Users have mid-range Android phones; connectivity is intermittent; facility leaders use laptops or phones on 3G/4G. | Performance budgets change. |
-| A-08 | All development, testing and demos use synthetic data generated by the project's seed scripts. No real staff, facility or programme data is loaded into any environment during Phase 0 or R1 build. | — |
-| A-09 | Nothing is deployed to a production domain until the production gates in [DEPLOYMENT_PLAN](../deployment/DEPLOYMENT_PLAN.md) §6 pass and the programme lead approves in writing. | — |
-| A-10 | The platform does not replace HMIS, iHRIS, payroll or clinical systems, and holds no patient data (S1, S2). | — |
-| A-11 | The NCCI technical team (engagement officers) enters engagement data; hospitals do not self-register for engagement in R1. | Adds a facility self-service intake. |
-| A-12 | Invitation letters are issued by SHHMU on its own letterhead. The platform records the reference and date; it never generates or sends letters in SHHMU's name (S6). | — |
+| A-01 | S1 and S0 override older documents; conflicts are logged in the source-of-truth register, not silently resolved. | — |
+| A-02 | The four pillars are fixed (SOT-01). Codes `P1`–`P4` are stable; names come from shared config. | — |
+| A-03 | NCCI has three core digital systems (A: Monitoring & Assessment, B: Learning Academy, C: Knowledge & Documentation Hub) plus a shared programme administration layer. They are enablers, not pillars. Healthcare technology is a cross-cutting workstream. | — |
+| A-04 | No respondent is identifiable to any role. | Fundamental redesign. |
+| A-05 | Census, not sample, by default; sampling plans may be configured later (S1 §9 allows either). | Adds sampling weights. |
+| A-06 | English first; translations keep item codes. | — |
+| A-07 | Users have mid-range Android phones and intermittent connectivity. | — |
+| A-08 | All data in every environment is synthetic until governance gates pass. Real workforce data collection is **disabled in code** (S0 §10). | — |
+| A-09 | Nothing is deployed to production. | — |
+| A-10 | No HMIS, iHRIS, payroll or clinical integration; no patient data. | — |
+| A-11 | The NCCI team enters engagement data; institutions submit expressions of interest via the website. | — |
+| A-12 | SHHMU letters are issued by SHHMU; the platform only records references. | — |
+| A-13 | Sprint 0 runs without Docker on the development machine; DB tests use PGlite (in-process PostgreSQL). Docker Compose files are provided and are verified where Docker is available. | Local services run via Compose. |
 
-## 4. Open questions
+## 5. Open questions
 
 | ID | Question | For | Needed by |
 |---|---|---|---|
-| Q-01 | Is there a separate "NCCI Digital Ecosystem Master Development Brief" with phases beyond Phase 0? If so, please share it. | Programme lead | Before Sprint 0 |
-| Q-02 | Who is the M&E lead who signs off the instrument and scoring (S2 names an "NCCI M&E lead")? | Programme lead | Sprint 3 |
-| Q-03 | Is the KCCA 8-health-centre contract in scope for this platform's first release, or only the 11-facility pilot? | Programme lead | Sprint 1 |
-| Q-04 | Which entity is the "contracting entity" in S3, and does it own the platform and domain? | Programme lead | Before production |
-| Q-05 | What are the fees for HC III (and HC II/clinic, if applicable)? | Programme lead | Sprint 2 |
-| Q-06 | Does the SHHMU independence question (S6 "governance point to resolve") change which oversight views SHHMU receives? | Programme lead / SHHMU | Before oversight role is enabled |
-| Q-07 | Is there a national helpline and a facility counsellor list for the closing-screen support contacts? | Pillar 1 lead | Before real collection |
-| Q-08 | Should the 30-day onboarding sprint (S1 §13) be tracked as checklist tasks inside the engagement workflow? (Assumed yes, as a simple checklist.) | Programme lead | Sprint 2 |
-| Q-09 | Which hospital KPIs (absenteeism, retention, patient experience) are in scope for the dashboard, and when? (Assumed R2 or later.) | M&E lead | R2 planning |
-| Q-10 | Who maintains the public site content after launch: developers via Git, or a communications officer (affects D-21 timing)? | Programme lead | R1 end |
+| **Q-01** | **Please supply the text of the original Master Development Brief prompt.** Only its Phase 0 instruction is available here. Likely missing requirements: later phase definitions and their acceptance gates; any non-functional targets (uptime, response times, concurrency); team, budget and timeline constraints; brand guidelines and logo assets; content inventory and owners for the website; detailed requirements for Systems B and C; reporting formats for SHHMU; integration targets. | Programme lead | Sprint 1 planning |
+| Q-02 | Who is the M&E lead who signs off the instrument, scoring method and aggregation policy? | Programme lead | Before Mbarara |
+| Q-03 | Is the KCCA 8-health-centre contract in scope for R1? | Programme lead | Sprint 2 |
+| Q-04 | Which entity owns the platform and the `nccipartners.com` domain? | Programme lead | Production |
+| Q-05 | Approved package and fee configurations to load (S4 values are reference only). | Programme lead | Before any real engagement use |
+| Q-06 | Scope of SHHMU oversight views and how its independence is preserved (S6 governance point). | Programme lead / SHHMU | R5 |
+| Q-07 | National helpline and facility support contacts for the closing screen. | Pillar I lead | Real data |
+| Q-08 | Is the 30-day onboarding sprint tracked as checklist tasks? (Assumed yes, configurable.) | Programme lead | Sprint 2 |
+| Q-09 | Which hospital KPIs, and when? (R5.) | M&E lead | R5 |
+| Q-10 | Who edits public content after launch? (Affects R2 CMS.) | Programme lead | R2 |
+| Q-11 | For Mbarara: who presents, on what device, with or without internet, and to which audience (leadership only, or also staff)? | Programme lead | 9 Dec 2026 |
+| Q-12 | Is there an approved NCCI logo and brand asset set? The site currently uses a text monogram "NC". | Programme lead | Mbarara |

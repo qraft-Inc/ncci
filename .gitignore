@@ -22,3 +22,12 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# local databases and demo data (synthetic, regenerable)
+*.pglite/
+.data/
+# test and coverage output
+coverage/
+.env.*
+!.env*.example
+infra/compose/.env.local

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | **Draft v0.1 — for review** |
+| Status | **v0.2 — revised after Phase 0 approval (2 December 2026)** |
 | Date | 2 December 2026 |
 | Related | [PRD](PRD.md) · [Roles](USER_ROLES_AND_PERMISSIONS.md) · [Acceptance criteria](ACCEPTANCE_CRITERIA.md) |
 
@@ -144,3 +144,37 @@ stateDiagram-v2
 - **R2:** facility leadership agrees 3–5 priorities at the validation workshop → action register with owner, due date, cost and verification → quarterly scorecard → midline/endline comparison.
 - **R3:** focal person submits activity evidence → technical verification → privacy review → publication on the Knowledge Hub.
 - **R4:** staff member signs in to the Learning Academy with the same identity → completes a P1 micro-course → facility dashboard shows aggregate completion (full/partial/incomplete).
+
+
+## Revision note (v0.2, 2 December 2026)
+
+The Phase 0 approval changes these journeys. Where this note conflicts with the sections above, **this note prevails**.
+
+- **J2 stages** are now the configurable SOT-08 journey: Candidate institution → Initial engagement → Leadership orientation → Readiness assessment → Participation approval → Data-sharing arrangements → Workforce baseline → Findings review → Recommendations → Institutional action plan → Intervention implementation → Continuous learning → Follow-up monitoring → Programme documentation (terminal: Declined, Paused, Withdrawn). "Agreement signed" becomes **Participation approval**, which records the institution's own approval reference; the software never creates a commercial commitment. Generating Schedules A–D is withdrawn pending reconciliation of the Participation Agreement (OUT-01).
+- **Package and fees (J2 step 4):** the officer selects a configured delivery package (2-, 3-, 5-day, shift-based, …). A fee appears only if an active fee version is explicitly selected, and is labelled indicative. "P1 must be first" is a recommendation notice, not a block (SOT-07).
+- **J4 closing screen:** approved support information is shown to every respondent (SOT-09).
+- **J7–J8 thresholds:** "fewer than 5" reflects the provisional aggregation policy `agg-0.1-provisional`; the label follows the active policy.
+
+## J11. Findings to action (R1, lightweight)
+
+**Persona:** NCCI engagement officer with the executive sponsor and focal person at the findings review.
+
+| # | Step | System | Req |
+|---|---|---|---|
+| 1 | Open the released report and the dashboard. | Weakest pillars and items are highlighted as prompts. | DSH-01, IMP-04 |
+| 2 | Record 3–5 recommendations, each linked to a finding, with a human-set priority. | Recommendation register. | IMP-01 |
+| 3 | Leadership marks each recommendation as agreed or declined. | Status and date recorded. | IMP-01 |
+| 4 | Add actions to agreed recommendations: owner role, due date, optional estimated cost. | Action register; overdue flags. | IMP-02 |
+| 5 | Focal person updates action status monthly with a verification note. | Dashboard shows progress. | IMP-02, IMP-03 |
+
+## J12. Readiness assessment (R1)
+
+| # | Step | System | Req |
+|---|---|---|---|
+| 1 | The engagement officer opens the readiness checklist for an institution at the "Readiness assessment" stage. | The checklist version comes from configuration. | RDY-01 |
+| 2 | Records the status and a note for each item with the focal person. | Saved per item. | RDY-02 |
+| 3 | Views the summary: counts by status per pillar and cross-cutting area. | No weighted score. | RDY-03 |
+
+## M0 demonstration journey
+
+See [MBARARA_DEMONSTRATION.md](MBARARA_DEMONSTRATION.md) §4.

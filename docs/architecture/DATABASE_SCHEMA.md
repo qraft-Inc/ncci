@@ -1,141 +1,131 @@
-# Database Schema — NCCI Platform
+# Database Schema — NCCI Programme Platform
 
 | | |
 |---|---|
-| Status | **Proposed — Draft v0.1** |
-| Date | 2 December 2026 |
-| Engine | PostgreSQL 16 |
-| Basis | S2 §4 (eight assessment tables), extended for engagement, identity scope, audit, reports and later modules |
-| Related | [Architecture](SYSTEM_ARCHITECTURE.md) §3.2 (DB roles) · [Data governance](../security/DATA_GOVERNANCE.md) |
+| Status | **Implemented in Sprint 0 (v0.2, 2 December 2026)** — migrations `0001`–`0003` |
+| Source of truth | The SQL files in [`packages/db/migrations/`](../../packages/db/migrations/). This document summarises them; if they disagree, the SQL wins and this document must be fixed. |
+| Engine | PostgreSQL 16 in deployment; PGlite (PostgreSQL in WebAssembly) for tests and demo laptops. Avoid features newer than PG 16. |
+| Related | [ADR-005](../decisions/adr/ADR-005-data-separation-and-synthetic-data.md) · [ADR-007](../decisions/adr/ADR-007-aggregation-policy.md) · [Architecture](SYSTEM_ARCHITECTURE.md) · [Data governance](../security/DATA_GOVERNANCE.md) |
 
 ## 1. Conventions
 
-- Primary keys are UUID v7 (`id uuid`), except reference tables keyed by a stable text code (e.g. `pillar.code = 'P1'`).
-- Every table has `created_at timestamptz not null default now()`; mutable tables add `updated_at`.
-- Every row created by the seed generator has `is_synthetic boolean not null default false` set to `true`. **Production must contain no `is_synthetic = true` rows; staging must contain only those.** Checked by a startup assertion.
-- Schemas: `ref`, `core`, `engagement`, `intake`, `assess`, `analytics`, `report`, `audit`. Future: `improve`, `learn`, `directory`, `kpi`.
-- Money in UGX as `bigint` (whole shillings), excluding statutory taxes (S4).
-- **Forbidden columns anywhere in `assess` and `analytics`**: name, phone, email, staff ID, national ID, exact date of birth, exact age, salary amount, IP address, device ID, GPS, ODK submitter. A CI test scans the migrations for these column names.
+- UUID primary keys (`gen_random_uuid()`), except configuration tables keyed by stable text codes (`P1`, `PKG_3D`, `agg-0.1-provisional`).
+- `is_synthetic boolean` on every table that can hold demonstration data. A trigger enforces the environment policy (§9).
+- Money: `bigint` UGX, whole shillings, excluding statutory taxes. **No fee values are seeded.**
+- Migrations are forward-only. The runner records each file's SHA-256 and refuses to run if an applied migration has been edited.
+- Forbidden in `assess` and `analytics`: any column for names, phone, email, staff or national ID, date of birth or exact age, salary, IP address, device ID, GPS or ODK submitter. A test scans `information_schema` for these.
 
-## 2. Entity overview
+## 2. Schemas
 
-```mermaid
-erDiagram
-  CLIENT_GROUP ||--o{ FACILITY : groups
-  FACILITY ||--o{ DEPARTMENT : has
-  FACILITY ||--o| ENGAGEMENT : "has one current"
-  ENGAGEMENT ||--o{ STAGE_EVENT : logs
-  ENGAGEMENT ||--o| READINESS : has
-  ENGAGEMENT ||--o{ MODULE_COMMITMENT : commits
-  ENGAGEMENT ||--o| AGREEMENT : signs
-  FACILITY ||--o{ FACILITY_WAVE : "opens window"
-  WAVE ||--o{ FACILITY_WAVE : schedules
-  INSTRUMENT_VERSION ||--o{ WAVE : "fixed per"
-  INSTRUMENT_VERSION ||--o{ ITEM : defines
-  FACILITY_WAVE ||--o{ SUBMISSION : receives
-  SUBMISSION ||--o{ ANSWER : contains
-  FACILITY_WAVE ||--o{ SCORE : produces
-  FACILITY_WAVE ||--o{ REPORT : produces
-  APP_USER ||--o{ USER_SCOPE : "scoped to"
-```
-
-## 3. `ref` — reference configuration
-
-| Table | Columns | Notes |
+| Schema | Purpose | Platform app access |
 |---|---|---|
-| `ref.pillar` | `code text pk` (`P1`–`P4`), `numeral text` (I–IV), `name text`, `short_name text`, `slug text unique`, `description text`, `standard_quarter smallint`, `delivery_order smallint` | Names change via D-01 without touching codes. |
-| `ref.facility_level` | `code text pk` (`NRH`,`RRH`,`GH`,`HC4`,`HC3`,`HC2`,`CLINIC`), `name`, `sort_order`, `delivery_days_per_module smallint null` | Delivery days per D-17 (3/3/2/1/1; null where not defined). |
-| `ref.fee_schedule` | `id`, `level_code fk`, `modules_taken smallint (1–4)`, `fee_ugx bigint`, `valid_from date`, `valid_to date null`, `source_doc text` | Rows from S4. HC III/II missing (Q-05). Hidden from facility and oversight roles. |
-| `ref.engagement_stage` | `code text pk`, `name`, `sort_order`, `is_terminal bool`, `required_fields jsonb` | Stages in PRD ENG-01. |
-| `ref.cadre` | `code text pk`, `name`, `sort_order` | Banded categories used in the survey profile and facility profile. |
+| `ref` | Versioned programme configuration (seeded from `@ncci/config`) | Read; admin writes to configurable tables |
+| `core` | Environment, institutions, departments, candidate register, users and scopes, governance gates, outbox | Read/write |
+| `engagement` | Institutional journey, readiness, participation approval, data sharing, package selection | Read/write (NCCI roles only, enforced by `@ncci/authz`) |
+| `intake` | Public website messages | Read/write |
+| `assess` | Instruments, waves, **raw submissions and answers** | **None** |
+| `analytics` | Aggregated scores and response counts | Read, filtered by RLS |
+| `improve` | Recommendation and action registers | Read/write, filtered by RLS |
+| `report` | Reports and exports | Read/write, RLS on reports |
+| `audit` | Append-only, hash-chained event log | Insert and read |
 
-## 4. `core` — organisations, facilities, identity scope
+## 3. `ref` — configuration
 
-| Table | Columns | Notes |
+| Table | Key columns | Notes |
 |---|---|---|
-| `core.client_group` | `id`, `name`, `kind` (`ministry`,`city_authority`,`district`,`programme`,`other`), `is_synthetic` | e.g. KCCA health directorate. |
-| `core.facility` | `id`, `code text unique` (short code used in references), `name`, `level_code fk`, `owner_kind` (`MoH`,`KCCA`,`district`,`PNFP`,`private`,`other`), `district`, `region`, `client_group_id fk null`, `pilot_status` (`candidate`,`confirmed`,`not_participating`), `active bool`, `is_synthetic` | One row per facility (S2). Official names verified at onboarding (S1 §13). |
-| `core.department` | `id`, `facility_id fk`, `name`, `staff_count int`, `merged_into_other bool`, `active`, `is_synthetic` | Departments under 5 staff are merged into "Other" for display (D-11). |
-| `core.support_contact` | `id`, `facility_id fk null` (null = national), `label`, `channel` (`phone`,`in_person`,`web`), `value`, `confirmed_by text`, `confirmed_at` | Closing-screen contacts (ASM-08); confirmed by the Pillar 1 lead. |
-| `core.app_user` | `id`, `idp_subject text unique` (Keycloak `sub`), `display_name`, `work_email`, `status` (`active`,`suspended`), `is_synthetic` | No credentials here; Keycloak holds them. |
-| `core.user_role` | `user_id fk`, `role_code text` | Roles in USER_ROLES_AND_PERMISSIONS. |
-| `core.user_scope` | `id`, `user_id fk`, `facility_id fk null`, `client_group_id fk null`, `all_facilities bool` | Exactly one of the three is set (check constraint). |
-| `core.outbox` | `id`, `event_type`, `payload jsonb`, `occurred_at`, `processed_at null` | Created in R1 for later integrations (R5); payloads hold IDs, never answers. |
+| `pillar` | `code` (P1–P4), `number`, `numeral`, `name`, `slug`, `core_response`, `objective` | SOT-01. Names are unique and checked by tests. |
+| `institution_type` | `code` (NRH, RRH, GH, HC4, HC3, HC2, CLINIC, OTHER), `name` | No delivery days attached (SOT-05). |
+| `cadre` | `code`, `name` | Banded categories. |
+| `engagement_stage` | `code`, `name`, `sort_order`, `is_terminal`, `required_fields` (jsonb), `active` | Configurable journey (SOT-08). |
+| `delivery_package` | `code`, `kind` (learning_package / delivery_mode / programme_component), `duration_days`, `indicative_use`, `active`, `version` | 2-, 3-, 5-day packages, shift-based delivery and components (SOT-05). |
+| `fee_schedule_version` | `id`, `label`, `status` (draft / active / retired / reference), `source_note`, `valid_from`, `valid_to` | Versioned; **no version seeded or active** (SOT-06). |
+| `fee_item` | `fee_version_id`, `package_code`, `institution_type_code`, `amount_ugx` | Belongs to a version. |
+| `aggregation_policy` | `id`, `status`, `definition` (jsonb), `approved_by`, `approved_on` | `agg-0.1-provisional` seeded (ADR-007). |
+| `scoring_method` | `id`, `status`, `definition` (jsonb) | `sm-0.1-draft` seeded: no composite, no clinical thresholds (ADR-003). |
+| `programme_policy` | `key`, `value` (jsonb) | `pillar1First = "recommend"`, `realDataCollectionEnabled = false`, `activeFeeScheduleVersion = null`. |
+| `readiness_checklist_version` | `id`, `status`, `title`, `definition` | `readiness-0.1-draft` seeded. |
 
-## 5. `engagement` — hospital engagement workflow (commercial: restricted)
+## 4. `core`
 
-| Table | Columns | Notes |
+| Table | Key columns | Notes |
 |---|---|---|
-| `engagement.engagement` | `id`, `facility_id fk`, `programme_year text` (e.g. `FY2027/28`), `current_stage fk`, `owner_user_id fk`, `next_action text`, `next_action_due date`, `closed_reason text null`, `is_synthetic` | One active engagement per facility per programme year (partial unique index). |
-| `engagement.stage_event` | `id`, `engagement_id fk`, `from_stage`, `to_stage`, `occurred_on date`, `user_id fk`, `note text`, `data jsonb` | Append-only history; `data` holds stage-specific fields (e.g. SHHMU letter ref). |
-| `engagement.contact` | `id`, `facility_id fk`, `role` (`executive_sponsor`,`focal_person`,`pillar_focal_P1`…`P4`,`dho`,`other`), `name`, `title`, `work_email`, `work_phone`, `is_synthetic` | Work contacts only (S3 Schedule C). These are personal data of facility officials — see DATA_GOVERNANCE. |
-| `engagement.meeting` | `id`, `engagement_id fk`, `kind` (`briefing`,`readiness`,`validation`,`management_review`), `scheduled_for`, `held_on null`, `attendees_summary text`, `notes text` | |
-| `engagement.readiness` | `id`, `engagement_id fk unique`, `profile jsonb`, `checklist jsonb`, `team jsonb`, `completed_at null` | Workbook sheets (S7, D-26). The JSON shapes are validated by Zod schemas in `packages/config`. |
-| `engagement.cohort_plan` | `id`, `engagement_id fk`, `cohort` (`A`,`B`,`C`,`catch_up`), `time_window text`, `group_size int`, `groups_per_module int`, `adaptations text` | Schedule D. Must respect the 8-hour post-night-shift rule (recorded as a confirmation flag). |
-| `engagement.module_commitment` | `id`, `engagement_id fk`, `pillar_code fk`, `quarter smallint`, `status` (`committed`,`scheduled`,`activated`,`delivered`,`cancelled`), `budget_line text`, `activation_notice_on date null` | Constraint: the earliest-quarter module must be `P1` (S3 cl. 4.2). |
-| `engagement.agreement` | `id`, `engagement_id fk unique`, `reference text unique` (`NCCI/APA/[code]/[nn]`), `signed_on date`, `commencement_on date`, `modules_count smallint`, `annual_fee_ugx bigint`, `signed_file_key text`, `data_sharing_signed_on date null`, `access_matrix_agreed_on date null` | The baseline gate requires both `data_sharing_signed_on` and `access_matrix_agreed_on` (ENG-07). |
-| `engagement.onboarding_task` | `id`, `engagement_id fk`, `week smallint (1–4)`, `title`, `done_on null`, `owner text` | 30-day sprint (S1 §13). |
+| `environment` | single row: `name` (local, ci, demo, staging, production) | Cannot be changed once institutions exist. |
+| `client_group` | `name`, `kind` | e.g. a city health directorate. |
+| `facility` | `code`, `name`, `institution_type_code`, `owner_kind`, `district`, `region`, `client_group_id`, `status` | The **institution registry**. |
+| `department` | `facility_id`, `name`, `staff_count`, `merged_into_other` | Response-rate denominators; small departments are merged for display. |
+| `candidate_institution` | `code`, `name`, `institution_type_code`, `verification`, `note` | **Institutional candidate register** (SOT-16). No foreign key to or from any statistics table, verified by a test. |
+| `support_contact` | `facility_id` (null = national), `label`, `channel`, `value`, `approved_by`, `approved_on` | Shown to all respondents (SOT-09). |
+| `app_user` | `idp_subject` (Keycloak `sub`), `display_name`, `work_email`, `status` | No credentials stored. |
+| `user_role` | `user_id`, `role_code` | Roles from `@ncci/authz`. |
+| `user_scope` | `user_id` + exactly one of `facility_id`, `client_group_id`, `all_facilities` | Check constraint. |
+| `governance_gate` | `code` (G1–G10), `status`, `evidence_ref`, `recorded_by`, `confirmed_by` | Passing requires evidence and two different people. |
+| `outbox` | `event_type`, `payload`, `processed_at` | For later integrations (R5). IDs only. |
 
-## 6. `intake` — public website submissions
+## 5. `engagement`
 
-| Table | Columns | Notes |
+| Table | Key columns | Notes |
 |---|---|---|
-| `intake.message` | `id`, `kind` (`contact`,`facility_interest`,`partner_interest`), `name`, `organisation`, `email`, `phone null`, `facility_level null`, `message text`, `consent_to_contact bool`, `status` (`new`,`triaged`,`closed`), `received_at`, `is_synthetic` | Retained for 12 months after closure (proposal, DATA_GOVERNANCE). No IP stored; rate-limiting uses an in-memory, salted, rotating hash. |
+| `engagement` | `facility_id`, `programme_year`, `current_stage`, `owner_user_id`, `next_action`, `next_action_due`, `closed_reason` | One per institution per programme year. |
+| `stage_event` | `engagement_id`, `from_stage`, `to_stage`, `occurred_on`, `user_id`, `note`, `data` | History of the journey. |
+| `contact` | `facility_id`, `role`, `name`, `title`, `work_email`, `work_phone` | Personal data of institutional officials (DATA_GOVERNANCE D4). |
+| `meeting` | `engagement_id`, `kind`, `scheduled_for`, `held_on` | Orientation, findings review, quarterly review. |
+| `readiness_assessment` / `readiness_response` | `checklist_version_id`; per item: `status`, `note`, `evidence_ref` | Institutional data; no weights. |
+| `participation_approval` | `approval_reference`, `approved_on`, `approving_title` | The **institution's own** approval, recorded by reference. |
+| `data_sharing` | `dsa_reference`, `dsa_signed_on`, `access_matrix_agreed_on` | Required before any assessment window opens. |
+| `package_selection` | `package_code`, `pillar_code`, `planned_quarter`, `fee_version_id`, `indicative_fee_ugx`, `status` (proposed / confirmed_by_institution / withdrawn) | A proposal, not a commitment. A fee needs a fee version (check constraint). |
+| `onboarding_task` | `week`, `title`, `done_on` | Configurable 30-day checklist. |
 
-## 7. `assess` — instruments and raw answers (RESTRICTED)
+## 6. `intake`
 
-Implements S2 §4. Readable only by `worker_*` roles.
+`message`: `kind` (contact, expression_of_interest, partner_interest), `name`, `organisation`, `role_title`, `email`, `phone`, `institution_type`, `message`, `consent_to_contact`, `status`, `converted_engagement_id`. No IP address is stored.
 
-| Table | Columns | Notes |
+## 7. `assess` — restricted
+
+| Table | Key columns | Notes |
 |---|---|---|
-| `assess.instrument_version` | `id`, `instrument_kind` (`workforce_survey`,`facility_profile`,`leadership_interview`), `semver text`, `status` (`draft`,`published`,`retired`), `published_at null`, `form_definition jsonb`, `xlsform_sha256 text`, `odk_form_id text`, `odk_form_version text` | Immutable once `published` (trigger blocks updates). |
-| `assess.item` | `instrument_version_id fk`, `item_code text`, `block` (`A`–`F`), `pillar_code fk null`, `scale_name text null`, `text`, `type` (`select_one`,`likert`,`integer`,`yes_no`), `options jsonb`, `min numeric`, `max numeric`, `reverse_scored bool`, `sensitive bool`, `is_scored bool` — **pk (`instrument_version_id`, `item_code`)** | Scoring metadata lives here, not in code (S2). Codes are never reused for changed wording. |
-| `assess.wave` | `id`, `name`, `type` (`baseline`,`q1`,`q2`,`q3`,`q4`,`midline`,`endline`), `instrument_version_id fk`, `opens_on`, `closes_on`, `is_synthetic` | One instrument version per wave. |
-| `assess.facility_wave` | `id`, `facility_id fk`, `wave_id fk`, `window_opens_on`, `window_closes_on`, `staff_in_post_snapshot int`, `status` (`scheduled`,`open`,`closed`,`scored`,`reported`), `public_link_token text` | Per-facility window (2–3 weeks). Opening requires the engagement gate. `public_link_token` identifies the facility, never a person. |
-| `assess.submission` | `id uuid` (instance UUID made on the device), `facility_wave_id fk`, `instrument_version_id fk`, `department_id fk null`, `mode` (`self`,`enumerator`), `submitted_on date`, `duration_bucket text`, `consent bool`, `quality_flag text null`, `is_synthetic` | **No** name, phone, staff ID, IP, device ID, GPS or submitter. Exact timestamps are coarsened to the date to reduce timing correlation; duration is kept as a bucket for the completion-time criterion. `consent` is always true (a "No" submits nothing). |
-| `assess.answer` | `submission_id fk`, `item_code text`, `value_numeric numeric null`, `value_code text null`, `is_prefer_not bool` — **pk (`submission_id`, `item_code`)** | Long format (S2). New items never change the schema. |
-| `assess.facility_profile` | `id`, `facility_wave_id fk unique`, `establishment_by_cadre jsonb`, `in_post_by_cadre jsonb`, `shift_system text`, `staff_services jsonb`, `staff_facilities jsonb`, `submitted_by_user_id fk` | Institutional, not personal data. |
-| `assess.sync_run` | `id`, `started_at`, `finished_at`, `fetched int`, `inserted int`, `duplicates int`, `errors jsonb` | Operational; no answer values. |
+| `instrument_version` | `id`, `instrument_kind` (workforce_survey, facility_profile, leadership_interview), `semver`, `status`, `form_definition`, `odk_form_id` | Immutable once published (trigger). |
+| `item` | (`instrument_version_id`, `item_code`), `block`, `pillar_code`, `scale_name`, `type`, `min`, `max`, `reverse_scored`, `sensitive`, `is_scored` | Scored items must have min, max, pillar and scale (check). |
+| `wave` | `label`, `type` (baseline, follow_up, midline, endline, q1–q4), `instrument_version_id`, `opens_on`, `closes_on` | — |
+| `facility_wave` | `facility_id`, `wave_id`, window dates, `staff_in_post_snapshot`, `status`, `public_link_token` | The window gate trigger applies when status becomes `open` (§9). |
+| `submission` | `id` (device UUID), `facility_wave_id`, `department_id`, `mode`, `submitted_on` (**date only**), `duration_bucket`, `quality_flag` | No identity, device, IP, GPS or time-of-day. |
+| `answer` | (`submission_id`, `item_code`), `value_numeric`, `value_code`, `is_prefer_not` | Long format. |
+| `facility_profile` | establishment and in-post by cadre, shift system, services, facilities | Institutional data. |
+| `sync_run` | counts only | — |
 
-## 8. `analytics` — scores (what dashboards read)
+## 8. `analytics`, `improve`, `report`, `audit`
 
-| Table | Columns | Notes |
+| Table | Key columns | Notes |
 |---|---|---|
-| `analytics.score` | `id`, `facility_wave_id fk`, `pillar_code fk null` (null = not pillar-level), `metric` (`pillar_index`,`scale_score`,`item_mean`,`std_scale`), `metric_key text` (scale or item code), `group_dim` (`all`,`department`,`cadre`,`sex`,`shift`), `group_key text`, `n int`, `value numeric null`, `ci_low numeric null`, `ci_high numeric null`, `suppressed bool`, `suppression_reason` (`primary_lt5`,`secondary`,`complement`), `computed_at`, `scoring_version text` | S2 `score`, generalised. When `suppressed = true`, `value`, `ci_*` **and** `n` are null (n is replaced by the label "fewer than 5"). Unique on (`facility_wave_id`,`metric`,`metric_key`,`group_dim`,`group_key`). |
-| `analytics.response_count` | `facility_wave_id fk`, `department_id fk`, `responses int`, `staff_count int`, `as_of timestamptz` | Response tracker (DSH-05); hourly. No scores. |
-| `analytics.v_facility_scores` (view) | Scoped view over `score` with RLS by `core.user_scope` | The only object `platform_app` can select for facility dashboards. |
+| `analytics.score` | `facility_wave_id`, `facility_id`, `pillar_code`, `metric`, `metric_key`, `group_dim`, `group_key`, `n`, `value`, `ci_low`, `ci_high`, `suppressed`, `suppression_reason`, `scoring_method_id`, `aggregation_policy_id` | Check: suppressed ⇒ value, CI and n are all null. RLS by scope. |
+| `analytics.response_count` | `facility_wave_id`, `facility_id`, `department_id`, `responses`, `staff_count` | Tracker; no scores. RLS. |
+| `analytics.facility_wave_summary` (view) | Wave label, type, window, status | Lets the platform show wave metadata without access to `assess`; filtered by scope. |
+| `improve.recommendation` | `facility_id`, `source_wave_id`, `title`, `rationale`, `pillar_codes`, `finding_type`, `finding_ref`, `priority` (human-set), `status` | RLS. |
+| `improve.action` | `recommendation_id`, `facility_id`, `title`, `owner_role` (never a staff ID), `due_on`, `estimated_cost_ugx`, `status`, `verification_note` | RLS. |
+| `report.report` | `facility_wave_id`, `facility_id`, `kind`, `status`, `sha256`, `generated_by`, `released_by` | Check: the releaser differs from the generator. RLS. |
+| `report.export` | `kind`, `wave_id`, `requested_by`, `expires_at` | — |
+| `audit.event` | `actor_*`, `action`, `object_*`, `facility_id`, `detail`, `prev_hash`, `hash` | Insert-only; UPDATE, DELETE and TRUNCATE blocked; `audit.verify_chain()` finds tampering. |
 
-## 9. `report` — generated reports and exports
+## 9. Database-enforced rules
 
-| Table | Columns | Notes |
+| Rule | Mechanism | Test |
 |---|---|---|
-| `report.report` | `id`, `facility_wave_id fk`, `kind` (`baseline`,`midline`,`endline`,`quarterly`), `template_version text`, `status` (`draft`,`reviewed`,`released`,`withdrawn`), `file_key text`, `sha256 text`, `generated_at`, `reviewed_by fk null`, `released_by fk null`, `released_at null` | Facility roles see `released` only. |
-| `report.export` | `id`, `kind` (`deidentified_csv`,`deidentified_xlsx`,`codebook`), `wave_id fk`, `requested_by fk`, `file_key`, `expires_at`, `created_at` | Files expire after 7 days (proposal). |
+| Synthetic-only outside production; no synthetic rows in production | `core.enforce_synthetic_policy()` trigger on 19 tables | ✓ |
+| Published instruments and their items immutable | `assess.guard_instrument_version`, `assess.guard_item` | ✓ |
+| No assessment window without data-sharing arrangements | `assess.guard_window_open` | ✓ |
+| Real (non-synthetic) windows only in production, with all G1–G10 passed and policy enabled | `assess.guard_window_open` | ✓ |
+| Pillar I first only when policy = `enforce` | `engagement.guard_pillar1_policy` | ✓ |
+| Indicative fee requires a fee version | Check constraint | ✓ |
+| Suppressed scores store no value, CI or n | Check constraint | ✓ |
+| Audit append-only and tamper-evident | Triggers + hash chain | ✓ |
+| Platform cannot read raw answers | No grant on `assess` | ✓ |
+| Institutional scope | RLS via `core.user_can_see_facility()` | ✓ |
+| Candidate register isolated | No foreign keys | ✓ |
 
-## 10. `audit` — append-only audit log
+## 10. Database roles
 
-| Table | Columns | Notes |
-|---|---|---|
-| `audit.event` | `id bigserial`, `occurred_at`, `actor_user_id null`, `actor_kind` (`user`,`worker`,`system`), `action text` (e.g. `report.download`, `export.create`, `raw.read`, `role.grant`, `stage.change`), `object_type`, `object_id`, `facility_id null`, `detail jsonb` | INSERT-only grant for all app roles; UPDATE/DELETE revoked; a hash chain column (`prev_hash`, `hash`) makes tampering detectable. Never contains answer values. |
+`ncci_platform_app`, `ncci_worker_ingest`, `ncci_worker_score`, `ncci_worker_export` are NOLOGIN group roles. Grants are as in SYSTEM_ARCHITECTURE §3.2; see `0003_roles_rls.sql`. Each deployment creates LOGIN roles as members, with secrets outside Git. The application sets `app.user_id` per transaction.
 
-## 11. Later-release tables (not created in R1)
+## 11. Not yet built
 
-| Schema.table | Release | Purpose |
-|---|---|---|
-| `improve.action` (`facility_id`, `pillar_code`, `source_wave_id`, `title`, `owner_role`, `due_on`, `cost_ugx`, `status`, `verification`) | R2 | Action register (S1 §9, S3 cl. 5.3). |
-| `improve.action_evidence` | R2 | Verification evidence files. |
-| `learn.completion_aggregate` (`facility_id`, `pillar_code`, `period`, `full`, `partial`, `incomplete`) | R4 | Imported from Moodle; aggregate only. |
-| `directory.listing`, `directory.application`, `directory.concern` | R3 | Support Directory. |
-| `kpi.indicator`, `kpi.value` | R5 | Hospital KPIs using existing definitions. |
-
-## 12. Integrity rules (summary)
-
-| Rule | Mechanism |
-|---|---|
-| P1 is the first module | Check on insert/update of `module_commitment` (deferred constraint trigger). |
-| Baseline gate | Trigger on `facility_wave.status → open` checks the agreement and data-sharing dates. |
-| Published instruments are immutable | Trigger rejects updates to `instrument_version` and `item` when `status = 'published'`. |
-| No forbidden columns | CI test over migrations + schema introspection test. |
-| Suppressed values are null | Check constraint: `suppressed = true ⇒ value IS NULL AND n IS NULL`. |
-| Audit is append-only | Grants + trigger blocking UPDATE/DELETE. |
-| Synthetic isolation | Startup assertion per environment. |
+- Typed Drizzle access layer: Sprint 1. The SQL stays the source of truth; Drizzle types are generated from it.
+- Later releases: `learn.completion_aggregate` (R3), Knowledge Hub content in the CMS's own database (R2), R4 implementation management (extends `improve`), `kpi.*` (R5).
