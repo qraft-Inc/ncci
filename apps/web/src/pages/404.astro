@@ -1,38 +1,38 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Button from "../components/Button.astro";
-import { primaryNav } from "../lib/nav";
+import { contactNav, primaryNav, resourcesNav } from "../lib/nav";
 
 // Served by the host for any unknown URL. Several menu pages are still being
-// prepared (Sprint 1), so this page says so rather than showing a bare error.
-const sections = primaryNav.filter((item) => item.href !== "/");
+// prepared, so this page says so rather than showing a bare error.
+const sections = [...primaryNav.filter((item) => item.href !== "/"), ...resourcesNav, contactNav];
 ---
 
 <BaseLayout
   title="Page being prepared"
   description="This page of the NCCI website is being prepared or could not be found."
 >
-  <section class="border-b border-rule bg-tint-2">
-    <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
-      <p class="text-xs font-semibold uppercase tracking-wide text-teal">Page not available</p>
-      <h1 class="mt-3 max-w-3xl font-serif text-3xl font-semibold text-navy sm:text-4xl">
-        This page is being prepared
-      </h1>
-      <p class="mt-5 max-w-2xl text-lg leading-relaxed text-ink">
+  <section class="hero" aria-labelledby="nf-title">
+    <div class="container">
+      <p class="eyebrow">Page not available</p>
+      <h1 id="nf-title">This page is being prepared</h1>
+      <p class="lead">
         The page you opened is not published yet, or the address may be mistyped.
         The NCCI website is being extended section by section. The home page summarises
         the programme, the four pillars and the digital ecosystem.
       </p>
-      <div class="mt-8">
+      <div class="btn-row">
         <Button href="/">Go to the home page</Button>
       </div>
     </div>
   </section>
 
-  <section class="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-    <h2 class="font-serif text-xl font-semibold text-navy">Sections coming soon</h2>
-    <ul class="mt-4 grid gap-2 text-ink sm:grid-cols-2">
-      {sections.map((item) => <li>{item.label}</li>)}
-    </ul>
+  <section class="section section--compact" aria-labelledby="nf-sections">
+    <div class="container">
+      <h2 id="nf-sections">Sections of this site</h2>
+      <ul class="chip-list mt-6" role="list">
+        {sections.map((item) => <li><a class="chip chip--link" href={item.href}>{item.label}</a></li>)}
+      </ul>
+    </div>
   </section>
 </BaseLayout>

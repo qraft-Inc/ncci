@@ -1,0 +1,243 @@
+---
+/**
+ * Style guide (not linked in the navigation, noindex). Shows every token and
+ * component so future edits stay consistent with docs/BRAND.md.
+ */
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Button from "../components/Button.astro";
+import Callout from "../components/Callout.astro";
+import Icon from "../components/Icon.astro";
+import PageHeader from "../components/PageHeader.astro";
+import PillarCircle from "../components/PillarCircle.astro";
+import StatusTag from "../components/StatusTag.astro";
+import { pillarIcons, systemIcons } from "../lib/icons";
+import { pillars } from "@ncci/config";
+
+const core = [
+  ["green-900", "#063A2B", "Dark bands, footer, headings"],
+  ["green-700", "#0A5C43", "Hover, strong links"],
+  ["green-600", "#0F7B57", "Primary brand colour"],
+  ["green-100", "#E4F1EB", "Selected, callout fills"],
+  ["green-50", "#F1F6F3", "Section backgrounds"],
+  ["line", "#D3E2DA", "Borders, dividers"],
+  ["ink", "#18271F", "Body text"],
+  ["muted", "#5D6B64", "Secondary text (≥15 px)"],
+];
+const pillarSwatches = [
+  ["pillar-1", "#0F7B57", "Pillar I — green"],
+  ["pillar-2", "#1F4FA8", "Pillar II — blue"],
+  ["pillar-3", "#F2B01E", "Pillar III — gold (fill only)"],
+  ["pillar-3-text", "#8A5A00", "Pillar III text on white"],
+  ["pillar-4", "#C1272D", "Pillar IV — red"],
+];
+const status = [
+  ["success", "#0F7B57", "Success"],
+  ["info", "#1F4FA8", "Info, focus ring"],
+  ["warning", "#8A5A00", "Warning text on #FFF4D6"],
+  ["error", "#C1272D", "Error on #FDECEC"],
+];
+---
+
+<BaseLayout title="Style guide" description="NCCI website tokens and components (internal reference)." noindex>
+  <PageHeader
+    title="Style guide"
+    lead="Tokens and components from docs/BRAND.md (v1.0). Internal reference: not linked in the navigation and not indexed."
+    crumbs={[{ label: "Home", href: "/" }, { label: "Style guide" }]}
+  />
+
+  <section class="section" aria-labelledby="sg-colour">
+    <div class="container stack">
+      <h2 id="sg-colour">Colour</h2>
+      <h3>Core palette</h3>
+      <ul class="swatches" role="list">
+        {core.map(([t, hex, role]) => (
+          <li class="swatch">
+            <div class={`swatch__chip sw-${t}`}></div>
+            <div class="swatch__meta"><strong>--ncci-{t}</strong><code>{hex}</code>{role}</div>
+          </li>
+        ))}
+      </ul>
+      <h3>Pillar colours</h3>
+      <ul class="swatches" role="list">
+        {pillarSwatches.map(([t, hex, role]) => (
+          <li class="swatch">
+            <div class={`swatch__chip sw-${t}`}></div>
+            <div class="swatch__meta"><strong>--{t}</strong><code>{hex}</code>{role}</div>
+          </li>
+        ))}
+      </ul>
+      <h3>Status</h3>
+      <ul class="swatches" role="list">
+        {status.map(([t, hex, role]) => (
+          <li class="swatch">
+            <div class={`swatch__chip sw-st-${t}`}></div>
+            <div class="swatch__meta"><strong>--status-{t}</strong><code>{hex}</code>{role}</div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--tint" aria-labelledby="sg-type">
+    <div class="container stack">
+      <h2 id="sg-type">Typography</h2>
+      <p class="eyebrow">Eyebrow · 13 px uppercase</p>
+      <p class="sg-h1">Display / H1 · Source Serif 4 Bold</p>
+      <p class="sg-h2">H2 · Source Serif 4 Bold</p>
+      <p class="sg-h3">H3 · Source Serif 4 Bold</p>
+      <h3 class="sg-h4">H4 / card title · Source Sans 3 Bold</h3>
+      <p class="lead">Lead paragraph · 20 px / 1.55. Plain, respectful, specific.</p>
+      <p class="prose">Body · 17 px / 1.65. Healthcare workers operate in demanding environments where workload, staffing, safety, rest, financial pressure, professional relationships and leadership interact. <a href="/pillars/">Inline link</a>.</p>
+      <p class="small muted">Small / meta · 15 px. Never smaller than 15 px.</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="sg-buttons">
+    <div class="container stack">
+      <h2 id="sg-buttons">Buttons and links</h2>
+      <div class="btn-row">
+        <Button href="#sg-buttons">Primary action</Button>
+        <Button href="#sg-buttons" variant="secondary">Secondary action</Button>
+        <Button href="#sg-buttons" size="sm" variant="secondary">Small outline</Button>
+      </div>
+      <div class="section--dark on-dark sg-block">
+        <div class="btn-row">
+          <Button href="#sg-buttons" variant="on-dark">On dark</Button>
+          <Button href="#sg-buttons" variant="on-dark-secondary">On dark, secondary</Button>
+        </div>
+      </div>
+      <p><a href="#sg-buttons" class="link-arrow">Link with arrow <Icon name="ArrowRight" size="sm" /></a></p>
+    </div>
+  </section>
+
+  <section class="section section--tint" aria-labelledby="sg-badges">
+    <div class="container stack">
+      <h2 id="sg-badges">Badges, chips and status</h2>
+      <div class="chip-list">
+        {pillars.map((p) => <span data-pillar={p.number} class="badge-num">{p.numeral}</span>)}
+        <span class="badge-letter">A</span>
+        <span class="badge-letter">B</span>
+        <span class="badge-letter">C</span>
+      </div>
+      <ul class="chip-list" role="list">
+        <li class="chip">Chip</li>
+        <li class="chip chip--preview">Preview</li>
+        {pillars.map((p) => <li class="chip chip--outline" data-pillar={p.number}>Pillar {p.numeral}</li>)}
+      </ul>
+      <p>Inline status: <StatusTag label="proposed" /> <StatusTag label="pending confirmation" tone="amber" /></p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="sg-cards">
+    <div class="container stack">
+      <h2 id="sg-cards">Cards</h2>
+      <ul class="grid grid--4" role="list">
+        {pillars.map((p) => (
+          <li class="card card--accent card--link" data-pillar={p.number}>
+            <div class="card__head">
+              <span class="badge-num" aria-hidden="true">{p.numeral}</span>
+              <span class="card__icon"><Icon name={pillarIcons[p.code]} size="lg" /></span>
+            </div>
+            <p class="eyebrow">Pillar card</p>
+            <h3 class="card__title"><a class="card__link" href={`/pillars/${p.slug}/`}>{p.name}</a></h3>
+          </li>
+        ))}
+      </ul>
+      <ul class="grid grid--3" role="list">
+        {(["A", "B", "C"] as const).map((c) => (
+          <li class="card card--system">
+            <div class="card__head">
+              <span class="badge-letter" aria-hidden="true">{c}</span>
+              <span class="card__icon"><Icon name={systemIcons[c]} size="lg" /></span>
+            </div>
+            <h3 class="card__title card__title--sm">System card {c} (core green, never pillar colours)</h3>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--tint" aria-labelledby="sg-notices">
+    <div class="container stack">
+      <h2 id="sg-notices">Notices</h2>
+      <Callout variant="governance" label="Governance notice"><p>NCCI is a proposed programme and is not a government department.</p></Callout>
+      <Callout variant="confidential" label="Confidentiality notice"><p>Assessments are anonymous and never used for disciplinary decisions.</p></Callout>
+      <Callout variant="warning" label="Safeguard"><p>NCCI does not provide medical, psychological, legal or financial advice.</p></Callout>
+      <Callout variant="success" label="Success" role="status"><p>Form state: sent.</p></Callout>
+      <Callout variant="error" label="Error" role="alert"><p>Form state: something went wrong.</p></Callout>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="sg-forms">
+    <div class="container stack">
+      <h2 id="sg-forms">Form fields</h2>
+      <form class="stack prose" action="#">
+        <div class="field">
+          <label for="sg-name">Field label</label>
+          <span class="field__hint" id="sg-name-hint">Hint text sits under the label.</span>
+          <input class="input" id="sg-name" type="text" aria-describedby="sg-name-hint" />
+        </div>
+        <div class="field">
+          <label for="sg-email">Field with error</label>
+          <input class="input" id="sg-email" type="email" aria-invalid="true" aria-describedby="sg-email-err" value="not-an-email" />
+          <span class="field__error" id="sg-email-err"><Icon name="CircleAlert" size="sm" /> Enter an email address like name@example.org</span>
+        </div>
+        <div class="field">
+          <label for="sg-msg">Message</label>
+          <textarea class="input" id="sg-msg"></textarea>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn--primary">Default</button>
+          <button type="button" class="btn btn--primary" aria-disabled="true">Sending…</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="section section--tint" aria-labelledby="sg-table">
+    <div class="container stack">
+      <h2 id="sg-table">Table (stacks below 640 px)</h2>
+      <table class="table table--stack" role="table">
+        <caption>Example table</caption>
+        <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Item</th><th scope="col" role="columnheader">Description</th></tr></thead>
+        <tbody role="rowgroup">
+          <tr role="row"><th scope="row" role="rowheader">Row one</th><td role="cell" data-label="Description">Cell content</td></tr>
+          <tr role="row"><th scope="row" role="rowheader">Row two</th><td role="cell" data-label="Description">Cell content</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="sg-brand">
+    <div class="container stack">
+      <h2 id="sg-brand">Four-pillar circle</h2>
+      <p class="muted">Interim SVG until the official artwork is added to src/assets/brand/.</p>
+      <div class="sg-circle"><PillarCircle mode="labelled" id="sg-circle" /></div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .sw-green-900 { background: var(--ncci-green-900); }
+  .sw-green-700 { background: var(--ncci-green-700); }
+  .sw-green-600 { background: var(--ncci-green-600); }
+  .sw-green-100 { background: var(--ncci-green-100); }
+  .sw-green-50 { background: var(--ncci-green-50); }
+  .sw-line { background: var(--ncci-line); }
+  .sw-ink { background: var(--ncci-ink); }
+  .sw-muted { background: var(--ncci-muted); }
+  .sw-pillar-1 { background: var(--pillar-1); }
+  .sw-pillar-2 { background: var(--pillar-2); }
+  .sw-pillar-3 { background: var(--pillar-3); }
+  .sw-pillar-3-text { background: var(--pillar-3-text); }
+  .sw-pillar-4 { background: var(--pillar-4); }
+  .sw-st-success { background: var(--status-success); }
+  .sw-st-info { background: var(--status-info); }
+  .sw-st-warning { background: var(--status-warning); }
+  .sw-st-error { background: var(--status-error); }
+  .sg-h1 { font-family: var(--font-head); font-weight: 700; font-size: var(--fs-h1); line-height: 1.1; color: var(--ncci-green-900); }
+  .sg-h2 { font-family: var(--font-head); font-weight: 700; font-size: var(--fs-h2); line-height: 1.2; color: var(--ncci-green-900); }
+  .sg-h3 { font-family: var(--font-head); font-weight: 700; font-size: var(--fs-h3); line-height: 1.3; color: var(--ncci-green-900); }
+  .sg-circle { max-width: 320px; }
+  .sg-h4 { font-family: var(--font-body); font-size: var(--fs-h4); line-height: 1.35; }
+</style>
