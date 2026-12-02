@@ -1,0 +1,266 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Button from "../components/Button.astro";
+import Callout from "../components/Callout.astro";
+import StatusTag from "../components/StatusTag.astro";
+import { pillarsByNumber } from "../lib/pillars";
+---
+
+<BaseLayout
+  title="National Care for Caretakers Initiative"
+  description="NCCI is a proposed five-year programme to institutionalise the wellbeing, safety, welfare and professional development of Uganda's health workforce, beginning with an 11-facility pilot across five levels of the health system."
+  bareTitle
+>
+  <!-- Hero -->
+  <section class="border-b border-rule bg-tint-2">
+    <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
+      <p class="text-xs font-semibold uppercase tracking-wide text-teal">
+        Republic of Uganda &middot; Health Workforce Strengthening
+      </p>
+      <h1 class="mt-3 max-w-3xl font-serif text-3xl font-semibold text-navy sm:text-4xl lg:text-5xl">
+        National Care for Caretakers Initiative
+      </h1>
+      <p class="mt-5 max-w-2xl text-lg leading-relaxed text-ink">
+        A proposed five-year health-workforce strengthening programme that
+        institutionalises the wellbeing, safety, welfare and professional
+        development of Uganda's health workers inside existing facility
+        structures &mdash; tested first through an 11-facility pilot, not
+        rolled out nationally on day one.
+      </p>
+
+      <dl class="mt-8 grid max-w-2xl grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
+        <div>
+          <dt class="text-xs uppercase tracking-wide text-muted">Duration</dt>
+          <dd class="mt-1 font-serif text-lg font-semibold text-navy">Five years</dd>
+        </div>
+        <div>
+          <dt class="text-xs uppercase tracking-wide text-muted">Approach</dt>
+          <dd class="mt-1 font-serif text-lg font-semibold text-navy">Pilot&#8209;first</dd>
+        </div>
+        <div>
+          <dt class="text-xs uppercase tracking-wide text-muted">Pilot portfolio</dt>
+          <dd class="mt-1 font-serif text-lg font-semibold text-navy">11 facilities</dd>
+        </div>
+        <div>
+          <dt class="text-xs uppercase tracking-wide text-muted">Levels of care</dt>
+          <dd class="mt-1 font-serif text-lg font-semibold text-navy">5</dd>
+        </div>
+      </dl>
+
+      <div class="mt-9 flex flex-wrap gap-3">
+        <Button href="/for-facilities/" variant="primary">For facility leadership</Button>
+        <Button href="/directory/" variant="secondary">Open the Support Directory</Button>
+      </div>
+
+      <p class="mt-5 text-xs text-muted">
+        Lead institution, pilot facility confirmations and coordinating-body
+        roles are <StatusTag label="proposed, pending confirmation" /> &mdash;
+        see <a href="/about/#governance" class="underline underline-offset-2 hover:text-teal">governance</a>.
+      </p>
+    </div>
+  </section>
+
+  <!-- The problem, briefly -->
+  <section class="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+    <div class="grid gap-10 lg:grid-cols-[1fr_1fr]">
+      <div>
+        <h2 class="font-serif text-2xl font-semibold text-navy">The problem in brief</h2>
+        <p class="mt-4 text-ink leading-relaxed">
+          Uganda's health system depends on a workforce under sustained
+          strain. Only about a third of approved public-sector health
+          positions are currently filled, leaving a vacancy rate of roughly
+          two-thirds, driven largely by fiscal constraints. Staff in post
+          absorb the workload of those who are not &mdash; heavy caseloads,
+          occupational and exposure risks, irregular rest, financial pressure
+          at home and limited structured opportunity for professional growth.
+        </p>
+        <p class="mt-3 text-xs text-muted">
+          Source: Ministry of Public Service statement reported by the WHO
+          Regional Office for Africa, 2026. To be re-verified against the
+          most recent Ministry of Health HRH audit before submission.
+        </p>
+        <p class="mt-4 text-ink leading-relaxed">
+          Systems for supporting wellbeing, safety, welfare, development and
+          recognition exist &mdash; in HR, occupational health, CME, quality
+          improvement and welfare functions &mdash; but are rarely
+          coordinated, rarely measured, and rarely budgeted as a single
+          institutional responsibility.
+        </p>
+        <a href="/about/#problem" class="mt-4 inline-block text-sm font-semibold text-teal hover:underline">
+          Read the full problem statement &rarr;
+        </a>
+      </div>
+
+      <Callout label="The pilot question">
+        <p class="text-base leading-relaxed">
+          Can Uganda strengthen healthcare worker resilience in a way that
+          improves the worker, strengthens the institution, supports better
+          patient experience and contributes to stronger hospital
+          performance &mdash; while remaining affordable and sustainable
+          within existing health-system structures and budgets?
+        </p>
+      </Callout>
+    </div>
+  </section>
+
+  <!-- Four pillars -->
+  <section class="border-t border-rule bg-tint-2">
+    <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h2 class="font-serif text-2xl font-semibold text-navy">The four operational pillars</h2>
+          <p class="mt-2 max-w-2xl text-ink">
+            Each participating facility follows the same methodology but
+            selects interventions according to its own baseline and priority
+            risks, one pillar module per quarter.
+          </p>
+        </div>
+        <a href="/pillars/" class="text-sm font-semibold text-teal hover:underline">
+          View all four pillars &rarr;
+        </a>
+      </div>
+
+      <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {pillarsByNumber.map((pillar) => (
+          <a
+            href={`/pillars/${pillar.slug}/`}
+            class="flex flex-col rounded-sm border border-rule bg-white p-5 transition-colors hover:border-teal"
+          >
+            <span class="text-xs font-semibold uppercase tracking-wide text-teal">
+              Pillar {pillar.number} &middot; {pillar.quarter}
+            </span>
+            <span class="mt-2 font-serif text-lg font-semibold leading-snug text-navy">
+              {pillar.name}
+            </span>
+            <span class="mt-2 text-sm text-ink">{pillar.focus}</span>
+          </a>
+        ))}
+      </div>
+
+      <p class="mt-6 max-w-3xl text-sm text-muted">
+        A cross-cutting healthcare technology and digital health workstream
+        &mdash; equipment reliability, biomedical support, digital workflow
+        and digital capability &mdash; runs alongside all four pillars,
+        supported by a common measurement framework.
+      </p>
+    </div>
+  </section>
+
+  <!-- How participation works, condensed -->
+  <section class="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+    <h2 class="font-serif text-2xl font-semibold text-navy">What participation asks of a facility</h2>
+    <p class="mt-4 max-w-3xl text-ink leading-relaxed">
+      One pillar per quarter, four across a programme year, delivered in
+      rotational cohorts of about three hours so the majority of the
+      workforce stays on duty at any point in a delivery day. Module length
+      follows the facility's level in the health system &mdash; it is not
+      chosen by the facility.
+    </p>
+
+    <div class="mt-8 overflow-x-auto">
+      <table class="w-full min-w-[560px] border-collapse text-left text-sm">
+        <thead>
+          <tr class="bg-navy text-white">
+            <th class="px-4 py-3 font-semibold">Facility level</th>
+            <th class="px-4 py-3 font-semibold">Delivery days per module</th>
+            <th class="px-4 py-3 font-semibold">Release per staff member, per year</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-rule bg-white">
+          <tr>
+            <td class="px-4 py-3">National &amp; regional referral hospitals</td>
+            <td class="px-4 py-3">3 delivery days</td>
+            <td class="px-4 py-3">&asymp; 36 hours</td>
+          </tr>
+          <tr class="bg-tint">
+            <td class="px-4 py-3">General hospitals</td>
+            <td class="px-4 py-3">2 delivery days</td>
+            <td class="px-4 py-3">&asymp; 24 hours</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-3">Health Centre IV &amp; III</td>
+            <td class="px-4 py-3">1 delivery day</td>
+            <td class="px-4 py-3">&asymp; 12 hours</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="mt-3 text-xs text-muted">
+      Every level receives the same pillar architecture; only the number of
+      delivery days changes. No participant is taken off duty for a whole
+      shift.
+    </p>
+
+    <a href="/how-it-works/" class="mt-5 inline-block text-sm font-semibold text-teal hover:underline">
+      See the full delivery model &rarr;
+    </a>
+  </section>
+
+  <!-- Pilot snapshot -->
+  <section class="border-t border-rule bg-navy text-white">
+    <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+      <h2 class="font-serif text-2xl font-semibold text-white">Where the pilot starts</h2>
+      <p class="mt-4 max-w-3xl leading-relaxed text-white/90">
+        The pilot portfolio is stratified across all five levels of the
+        health system &mdash; national referral, regional referral, general
+        hospital, Health Centre IV and Health Centre III &mdash; so the
+        model is tested where conditions differ, not only where they are
+        favourable. All five levels are covered in year one of the pilot.
+      </p>
+      <div class="mt-8 grid grid-cols-2 gap-6 sm:grid-cols-5">
+        {[
+          "National referral",
+          "Regional referral",
+          "General hospital",
+          "Health Centre IV",
+          "Health Centre III",
+        ].map((level) => (
+          <div class="border-l-2 border-gold pl-3">
+            <p class="text-sm text-white/80">{level}</p>
+          </div>
+        ))}
+      </div>
+      <p class="mt-8 text-sm text-white/80">
+        Facility names and official designations are subject to confirmation
+        at onboarding. See the full
+        <a href="/about/#pilot-portfolio" class="underline underline-offset-2 hover:text-gold">proposed pilot portfolio</a>.
+      </p>
+    </div>
+  </section>
+
+  <!-- Two primary routes -->
+  <section class="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+    <h2 class="sr-only">Primary routes into NCCI</h2>
+    <div class="grid gap-6 md:grid-cols-2">
+      <div class="flex flex-col justify-between rounded-sm border border-rule p-7">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wide text-teal">For facility leadership</p>
+          <h3 class="mt-2 font-serif text-xl font-semibold text-navy">Bring NCCI to your facility</h3>
+          <p class="mt-3 text-sm leading-relaxed text-ink">
+            Understand the participation pathway, what a facility commits to,
+            and how to request the full document set &mdash; concept note,
+            executive brief, fee schedule and participation agreement.
+          </p>
+        </div>
+        <Button href="/for-facilities/" variant="primary" class="mt-6 self-start">
+          View the participation pathway
+        </Button>
+      </div>
+
+      <div class="flex flex-col justify-between rounded-sm border border-rule p-7">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wide text-teal">For healthcare workers</p>
+          <h3 class="mt-2 font-serif text-xl font-semibold text-navy">Find the Support Directory</h3>
+          <p class="mt-3 text-sm leading-relaxed text-ink">
+            A directory of vetted experts and organisations, organised by
+            pillar. Listing is free &mdash; NCCI takes no commission or
+            referral fee from any listed party.
+          </p>
+        </div>
+        <Button href="/directory/" variant="secondary" class="mt-6 self-start">
+          Browse the directory
+        </Button>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,17 @@
+---
+interface Props {
+  /** e.g. "Proposed", "Pending confirmation", "Available", "To be confirmed" */
+  label: string;
+  tone?: "neutral" | "amber";
+}
+
+const { label, tone = "neutral" } = Astro.props;
+const tones = {
+  neutral: "bg-tint text-navy border-rule",
+  amber: "bg-[#FBF2E3] text-gold border-[#E7CFA3]",
+};
+---
+
+<span class:list={["inline-block rounded-full border px-2.5 py-0.5 text-xs font-medium", tones[tone]]}>
+  {label}
+</span>
