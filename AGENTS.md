@@ -39,7 +39,7 @@ Later releases add the Knowledge Hub CMS (R2) and the Moodle Learning Academy (R
 ## Repository layout
 
 ```
-apps/web/                 Astro 7 public website (static, Tailwind 4)
+apps/web/                 Astro 7 public website (static, vanilla CSS, docs/BRAND.md)
 packages/config/          programme configuration: pillars, journey, packages, policies, branding
 packages/design-tokens/   NCCI design tokens (CSS @theme)
 packages/db/              SQL migrations (source of truth), runner, seed, DB tests (PGlite)
@@ -113,7 +113,7 @@ To run the Astro dev server in the background from `apps/web`: `npx astro dev --
 Conventions:
 
 - Migrations are forward-only SQL in `packages/db/migrations/`. Never edit an applied migration; add a new one.
-- Design tokens live in `packages/design-tokens/tokens.css`. Reuse the website components (`Button`, `Callout`, `StatusTag`, `PartnerBranding`) before adding new ones.
+- **Website look and voice follow `docs/BRAND.md`** (D-36). Tokens live in `packages/design-tokens/tokens.css` (plain CSS custom properties). The site uses vanilla CSS in `apps/web/src/styles/` (no CSS framework), Lucide icons inlined at build time, and self-hosted Source Serif 4 and Source Sans 3. Reuse the components (`Button`, `Callout`, `StatusTag`, `PageHeader`, `PillarCircle`, `Icon`, `ImageSlot`, `PartnerBranding`) and check `/styleguide/` before adding new ones. Pillar pages are themed with `data-pillar="1..4"`; digital systems never use pillar colours. No inline scripts or styles (the CSP forbids them).
 - After an implementation step, update `docs/product/FEATURE_STATUS.md`.
 
 Astro documentation: https://docs.astro.build. Consult the routing, components, content collections, styling and internationalisation guides before related work.

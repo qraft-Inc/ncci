@@ -89,3 +89,74 @@ describe("Netlify hosting (D-35)", () => {
     }
   });
 });
+
+describe("brand governance rules (docs/BRAND.md §9, §10)", () => {
+  const pages = existsSync(DIST)
+    ? files(DIST, [".html"]).map((f) => ({ f: f.split("\\").join("/"), s: readFileSync(f, "utf8") }))
+    : [];
+  const page = (suffix: string) => pages.find((p) => p.f.endsWith(suffix))!;
+
+  it("builds the pillar hub, the four pillar pages and the ecosystem page", () => {
+    expect(page("dist/pillars/index.html")).toBeTruthy();
+    for (const p of pillars) expect(page(`dist/pillars/${p.slug}/index.html`), p.slug).toBeTruthy();
+    expect(page("dist/ecosystem/index.html")).toBeTruthy();
+  });
+
+  it("sets lang=\"en\" and exactly one h1 on every page", () => {
+    for (const { f, s } of pages) {
+      expect(s, f).toMatch(/<html lang="en"/);
+      expect(s.match(/<h1[\s>]/g)?.length, f).toBe(1);
+    }
+  });
+
+  it("states that NCCI is not a government department on the home page hero and in every footer", () => {
+    expect(page("dist/index.html").s.split("<footer")[0]).toContain("NCCI is not a government department.");
+    for (const { f, s } of pages) expect(s.split("<footer")[1] ?? "", f).toContain("NCCI is not a government department.");
+  });
+
+  it("keeps the no-advice and directory disclaimers in every footer", () => {
+    for (const { f, s } of pages) {
+      const footer = s.split("<footer")[1] ?? "";
+      expect(footer, f).toContain("does not provide medical, psychological, legal or financial");
+      expect(footer, f).toContain("are not an endorsement");
+    }
+  });
+
+  it("repeats the anonymity safeguard wherever assessment is described", () => {
+    for (const suffix of ["dist/index.html", "dist/ecosystem/index.html"]) {
+      expect(page(suffix).s).toMatch(/anonymous/);
+      expect(page(suffix).s).toMatch(/never used for disciplinary/);
+    }
+  });
+
+  it("themes each pillar page with its own pillar number", () => {
+    for (const p of pillars) {
+      expect(page(`dist/pillars/${p.slug}/index.html`).s).toContain(`<body data-pillar="${p.number}"`);
+    }
+  });
+
+  it("never gives a digital system card a pillar colour", () => {
+    for (const { f, s } of pages) {
+      for (const card of s.match(/<li[^>]*class="card card--system[^"]*"[^>]*>/g) ?? []) {
+        expect(card, f).not.toContain("data-pillar");
+      }
+    }
+  });
+
+  it("marks the Knowledge Hub and Learning Academy as previews in the navigation", () => {
+    const home = page("dist/index.html").s;
+    expect(home).toMatch(/Knowledge Hub\s*<span class="chip chip--preview">Preview<\/span>/);
+    expect(home).toMatch(/Learning Academy\s*<span class="chip chip--preview">Preview<\/span>/);
+  });
+
+  it("keeps only the style guide out of search results", () => {
+    for (const { f, s } of pages) {
+      const noindex = s.includes('name="robots" content="noindex');
+      expect(noindex, f).toBe(f.endsWith("dist/styleguide/index.html"));
+    }
+  });
+
+  it("does not use the old \"NC\" monogram as the brand", () => {
+    for (const { f, s } of pages) expect(s, f).not.toMatch(/>\s*NC\s*</);
+  });
+});
