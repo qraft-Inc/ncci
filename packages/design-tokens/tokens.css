@@ -1,37 +1,87 @@
 /*
- * NCCI design system tokens (Tailwind 4 theme).
- * Shared by apps/web (Astro) and apps/platform (Next.js).
- * Colours meet WCAG 2.2 AA contrast on white for text use (navy, teal, ink, muted, gold).
+ * NCCI design tokens — the single source for colour, type, space and shape.
+ * Source of truth: docs/BRAND.md (NCCI Website Brand Guideline v1.0) §3–§5 and §12.
+ * Plain CSS custom properties, so any front end (Astro website, Next.js platform)
+ * can use them without a CSS framework.
+ *
+ * Contrast (WCAG 2.2 AA, BRAND §3.4): ink on white ≈ 16:1; muted on white ≈ 5.6:1
+ * (keep muted text ≥ 15 px); white on green-600 ≈ 5.3:1; white on green-900 ≈ 13:1.
+ * Gold (--pillar-3) is a fill only: never text on white, never white text on gold.
  */
-@theme {
-  /* Brand palette */
-  --color-navy: #0F3A5F;
-  --color-navy-dark: #0A2A45;
-  --color-teal: #12726A;
-  --color-gold: #8A5A0F;
-  --color-ink: #22313F;
-  --color-muted: #5B7284;
-  --color-tint: #EDF3F7;
-  --color-tint-2: #F7FAFC;
-  --color-rule: #C6D5E0;
-  --color-white: #FFFFFF;
+:root {
+  /* Core palette (BRAND §3.1) */
+  --ncci-green-900: #063A2B;
+  --ncci-green-700: #0A5C43;
+  --ncci-green-600: #0F7B57;
+  --ncci-green-100: #E4F1EB;
+  --ncci-green-50: #F1F6F3;
+  --ncci-line: #D3E2DA;
+  --ncci-ink: #18271F;
+  --ncci-muted: #5D6B64;
+  --ncci-white: #FFFFFF;
 
-  /* Status colours (used with text labels, never colour alone) */
-  --color-status-good: #1F6B3A;
-  --color-status-warn: #8A5A0F;
-  --color-status-risk: #9B2C2C;
-  --color-synthetic: #6B3FA0;
+  /* Pillar colours (BRAND §3.2). Digital systems never use these. */
+  --pillar-1: #0F7B57;
+  --pillar-1-text: #0F7B57;
+  --pillar-2: #1F4FA8;
+  --pillar-2-text: #1F4FA8;
+  --pillar-3: #F2B01E;
+  --pillar-3-text: #8A5A00;
+  --pillar-4: #C1272D;
+  --pillar-4-text: #C1272D;
 
-  /* Pillar accents (decorative only; pillar names are always shown in text) */
-  --color-pillar-1: #12726A;
-  --color-pillar-2: #0F3A5F;
-  --color-pillar-3: #8A5A0F;
-  --color-pillar-4: #5A3E8C;
+  /* Status (BRAND §3.3) — always paired with an icon or a label */
+  --status-success: #0F7B57;
+  --status-info: #1F4FA8;
+  --status-warning: #8A5A00;
+  --status-warning-bg: #FFF4D6;
+  --status-error: #C1272D;
+  --status-error-bg: #FDECEC;
+  /* Synthetic / demonstration data banner (platform) */
+  --status-synthetic: #6B3FA0;
 
-  /* Typography: self-hosted Lora for headings, system stack for body */
-  --font-serif: "Lora", Georgia, "Times New Roman", serif;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --focus: #1F4FA8;
+
+  /* Typography (BRAND §4) */
+  --font-head: "Source Serif 4", Cambria, Georgia, serif;
+  --font-body: "Source Sans 3", Calibri, system-ui, sans-serif;
+  --fs-h1: clamp(2.25rem, 4vw + 1rem, 3.5rem);
+  --fs-h2: clamp(1.75rem, 2vw + 1rem, 2.25rem);
+  --fs-h3: 1.375rem;
+  --fs-h4: 1.125rem;
+  --fs-body: 1.0625rem;
+  --fs-lead: 1.25rem;
+  --fs-small: 0.9375rem;
+  --fs-eyebrow: 0.8125rem;
+
+  /* Space (8-pt scale, BRAND §5) */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-12: 48px;
+  --sp-16: 64px;
+  --sp-24: 96px;
+
+  /* Shape and elevation */
+  --r-sm: 8px;
+  --r-md: 16px;
+  --r-pill: 999px;
+  --shadow: 0 1px 2px rgba(6, 58, 43, 0.08), 0 8px 24px rgba(6, 58, 43, 0.08);
 
   /* Layout */
-  --breakpoint-xs: 420px;
+  --max: 1160px;
+  --prose: 720px;
+  --gutter: 24px;
+  --header-h: 72px;
+  --target: 44px;
+  --ease: 180ms ease;
+}
+
+@media (max-width: 639px) {
+  :root {
+    --gutter: 16px;
+  }
 }

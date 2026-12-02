@@ -1,0 +1,100 @@
+/*
+ * Print stylesheet (BRAND §10): white background, no navigation, URLs after links.
+ * Used by every page; designed for About, the Pillars pages and For Institutions.
+ */
+@media print {
+  @page {
+    margin: 18mm 16mm;
+  }
+
+  html {
+    font-size: 11pt;
+  }
+
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  .site-header,
+  .mobile-panel,
+  .skip-link,
+  .footer__nav,
+  .btn-row,
+  .no-print {
+    display: none !important;
+  }
+
+  .hero,
+  .page-header,
+  .section,
+  .section--tint,
+  .section--dark,
+  .site-footer,
+  .card,
+  .notice,
+  .table thead th {
+    background: #fff !important;
+    color: #000 !important;
+    box-shadow: none !important;
+  }
+
+  .section--dark *,
+  .site-footer *,
+  .table thead th {
+    color: #000 !important;
+  }
+
+  .section,
+  .hero,
+  .page-header {
+    padding-block: 12pt !important;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    break-after: avoid;
+  }
+
+  .card,
+  .notice,
+  .cycle li,
+  .area-list li,
+  tr {
+    break-inside: avoid;
+  }
+
+  .card__link::after {
+    position: static;
+  }
+
+  a[href^="/"]::after {
+    content: " (https://nccipartners.com" attr(href) ")";
+    font-size: 0.85em;
+    font-weight: 400;
+    color: #333;
+    word-break: break-all;
+  }
+
+  a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.85em;
+    font-weight: 400;
+    color: #333;
+    word-break: break-all;
+  }
+
+  .breadcrumb a::after,
+  .brand::after,
+  .footer__brand::after,
+  .pc-link::after {
+    content: none !important;
+  }
+
+  .hero__visual,
+  .pillar-hub__circle {
+    max-width: 200px;
+  }
+}

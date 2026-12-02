@@ -2,20 +2,29 @@
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import { branding } from "@ncci/config";
-// Self-hosted heading font: no third-party requests (THREAT_MODEL §5.7).
-import "@fontsource/lora/500.css";
-import "@fontsource/lora/600.css";
-import "@fontsource/lora/700.css";
-import "../styles/global.css";
+// Styles: tokens (BRAND §12) → fonts → base → components → print.
+// Self-hosted fonts only: no third-party requests (THREAT_MODEL §5.7, BRAND §4).
+import "@ncci/design-tokens/tokens.css";
+import "../styles/fonts.css";
+import "../styles/base.css";
+import "../styles/components.css";
+import "../styles/print.css";
+// Preload only body-regular and heading-bold (the fonts used above the fold).
+import bodyRegular from "@fontsource/source-sans-3/files/source-sans-3-latin-400-normal.woff2?url";
+import headingBold from "@fontsource/source-serif-4/files/source-serif-4-latin-700-normal.woff2?url";
 
 interface Props {
   title: string;
   description: string;
   /** Omit the trailing " · NCCI" suffix, e.g. for the home page */
   bareTitle?: boolean;
+  /** Pillar theming for the whole page (BRAND §3.2): sets --pillar */
+  pillar?: 1 | 2 | 3 | 4;
+  /** Keep the page out of search results (e.g. /styleguide/) */
+  noindex?: boolean;
 }
 
-const { title, description, bareTitle = false } = Astro.props;
+const { title, description, bareTitle = false, pillar, noindex = false } = Astro.props;
 const pageTitle = bareTitle ? title : `${title} · ${branding.programmeName}`;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 ---
@@ -26,21 +35,24 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href={bodyRegular} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={headingBold} as="font" type="font/woff2" crossorigin />
     <link rel="canonical" href={canonicalURL} />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
+    <meta name="theme-color" content="#063A2B" />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
 
     <meta property="og:type" content="website" />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalURL} />
     <meta name="twitter:card" content="summary" />
-
   </head>
-  <body class="flex min-h-screen flex-col bg-white text-ink">
+  <body data-pillar={pillar}>
     <a href="#main" class="skip-link">Skip to main content</a>
     <Header />
-    <main id="main" class="flex-1">
+    <main id="main" tabindex="-1">
       <slot />
     </main>
     <Footer />

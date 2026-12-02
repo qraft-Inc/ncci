@@ -2,7 +2,7 @@
   "name": "@ncci/design-tokens",
   "version": "0.1.0",
   "private": true,
-  "description": "NCCI design system tokens as a Tailwind 4 theme (CSS).",
+  "description": "NCCI design tokens as CSS custom properties (docs/BRAND.md §12).",
   "exports": {
     "./tokens.css": "./tokens.css"
   }

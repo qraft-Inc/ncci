@@ -1,0 +1,9 @@
+/*
+ * Self-hosted fonts (BRAND §4): Latin subset, WOFF2 first, font-display: swap.
+ * Source Serif 4 (headings) and Source Sans 3 (body and UI), SIL Open Font Licence,
+ * bundled from @fontsource. No third-party font requests.
+ */
+@import "@fontsource/source-sans-3/latin-400.css";
+@import "@fontsource/source-sans-3/latin-600.css";
+@import "@fontsource/source-sans-3/latin-700.css";
+@import "@fontsource/source-serif-4/latin-700.css";

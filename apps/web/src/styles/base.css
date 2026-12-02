@@ -1,0 +1,351 @@
+/*
+ * Base: reset, typography, layout primitives, focus. Tokens come from
+ * @ncci/design-tokens (docs/BRAND.md §12).
+ */
+
+/* ---------- Reset ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--header-h) + var(--sp-4));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  line-height: 1.65;
+  color: var(--ncci-ink);
+  background: var(--ncci-white);
+  -webkit-font-smoothing: antialiased;
+}
+
+main {
+  flex: 1;
+}
+
+img,
+svg,
+picture {
+  display: block;
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+ul[role="list"],
+ol[role="list"] {
+  list-style: none;
+  padding: 0;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+/* ---------- Typography (BRAND §4) ---------- */
+h1,
+h2,
+h3 {
+  font-family: var(--font-head);
+  font-weight: 700;
+  color: var(--ncci-green-900);
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--fs-h1);
+  line-height: 1.1;
+}
+
+h2 {
+  font-size: var(--fs-h2);
+  line-height: 1.2;
+}
+
+h3 {
+  font-size: var(--fs-h3);
+  line-height: 1.3;
+}
+
+h4 {
+  font-family: var(--font-body);
+  font-size: var(--fs-h4);
+  line-height: 1.35;
+  font-weight: 700;
+  color: var(--ncci-green-900);
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--ncci-green-700);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+strong {
+  font-weight: 700;
+}
+
+.lead {
+  font-size: var(--fs-lead);
+  line-height: 1.55;
+}
+
+.small {
+  font-size: var(--fs-small);
+  line-height: 1.5;
+}
+
+.muted {
+  color: var(--ncci-muted);
+}
+
+.eyebrow {
+  font-family: var(--font-body);
+  font-size: var(--fs-eyebrow);
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--eyebrow-color, var(--ncci-green-700));
+}
+
+.prose {
+  max-width: var(--prose);
+}
+
+.prose > * + * {
+  margin-top: var(--sp-4);
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.3em;
+}
+
+.prose li + li {
+  margin-top: var(--sp-2);
+}
+
+::selection {
+  background: var(--ncci-green-100);
+  color: var(--ncci-green-900);
+}
+
+/* ---------- Focus (BRAND §3.4, §12) ---------- */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--ncci-white);
+  border-radius: 2px;
+}
+
+.on-dark :focus-visible {
+  outline-color: var(--ncci-white);
+  box-shadow: 0 0 0 2px var(--ncci-green-900);
+}
+
+/* ---------- Layout ---------- */
+.container {
+  width: 100%;
+  max-width: calc(var(--max) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.section {
+  padding-block: var(--sp-16);
+}
+
+@media (min-width: 1024px) {
+  .section {
+    padding-block: var(--sp-24);
+  }
+}
+
+.section--tint {
+  background: var(--ncci-green-50);
+}
+
+.section--dark {
+  background: var(--ncci-green-900);
+  color: var(--ncci-white);
+}
+
+.section--dark h2,
+.section--dark h3 {
+  color: var(--ncci-white);
+}
+
+.section--dark a:not(.btn) {
+  color: var(--ncci-white);
+}
+
+.section--compact {
+  padding-block: var(--sp-12);
+}
+
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--sp-4) var(--sp-8);
+  margin-bottom: var(--sp-8);
+}
+
+.section-head > div {
+  max-width: var(--prose);
+}
+
+.section-head p {
+  margin-top: var(--sp-3);
+}
+
+.stack > * + * {
+  margin-top: var(--stack, var(--sp-4));
+}
+
+.grid {
+  display: grid;
+  gap: var(--sp-6);
+}
+
+@media (min-width: 640px) {
+  .grid--2,
+  .grid--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 900px) {
+  .grid--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1100px) {
+  .grid--4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.split {
+  display: grid;
+  gap: var(--sp-12);
+}
+
+@media (min-width: 1024px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--sp-16);
+    align-items: start;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Skip link ---------- */
+.skip-link {
+  position: absolute;
+  left: var(--sp-2);
+  top: -100px;
+  z-index: 200;
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--ncci-green-900);
+  color: var(--ncci-white);
+  font-weight: 700;
+  border-radius: var(--r-sm);
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: var(--sp-2);
+}
+
+/* ---------- Icons ---------- */
+.icon {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.icon--sm {
+  width: 20px;
+  height: 20px;
+}
+
+.icon--lg {
+  width: 32px;
+  height: 32px;
+}
+
+/* ---------- Motion (BRAND §10) ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* The skip link moves focus to <main tabindex="-1">; no ring on the container itself */
+main:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+/* Spacing utilities (8-pt scale) — used sparingly */
+.mt-4 { margin-top: var(--sp-4); }
+.mt-6 { margin-top: var(--sp-6); }
+.mt-8 { margin-top: var(--sp-8); }
+.mt-12 { margin-top: var(--sp-12); }

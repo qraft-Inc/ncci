@@ -1,0 +1,38 @@
+---
+/**
+ * One icon set only (BRAND §7): Lucide, inlined as SVG at build time from
+ * `lucide-static` (ISC licence). Nothing is loaded at runtime.
+ * Decorative by default (aria-hidden). Pass `label` for a meaningful icon.
+ */
+import * as lucide from "lucide-static";
+
+export type IconName = keyof typeof lucide;
+
+interface Props {
+  name: IconName;
+  size?: "sm" | "md" | "lg";
+  label?: string;
+  class?: string;
+}
+
+const { name, size = "md", label, class: className = "" } = Astro.props;
+const raw = lucide[name];
+if (typeof raw !== "string") throw new Error(`Unknown icon: ${String(name)}`);
+
+const cls = ["icon", size === "sm" ? "icon--sm" : size === "lg" ? "icon--lg" : "", className]
+  .filter(Boolean)
+  .join(" ");
+const a11y = label ? `role="img" aria-label="${label.replace(/"/g, "&quot;")}"` : `aria-hidden="true" focusable="false"`;
+
+const svg = raw
+  .replace(/<!--[\s\S]*?-->/g, "")
+  .replace(/\sclass="[^"]*"/, "")
+  .replace(/\swidth="24"/, "")
+  .replace(/\sheight="24"/, "")
+  .replace(/stroke-width="2"/, 'stroke-width="1.75"')
+  .replace("<svg", `<svg class="${cls}" ${a11y}`)
+  .replace(/\s*\n\s*/g, " ")
+  .trim();
+---
+
+<Fragment set:html={svg} />
