@@ -58,14 +58,23 @@ export const governanceGates = [
 // Branding — SOT-10. Partner branding is OFF until written authorisation is recorded.
 // ---------------------------------------------------------------------------
 
+export type PartnerGroup = "institutional" | "consortium";
+
 export type PartnerBranding = {
   code: string;
   name: string;
-  /** Must be true AND have an authorisation reference to render. */
+  /** Must be true AND have an authorisation reference and date to render. */
   activated: boolean;
   authorisationReference: string | null;
   authorisedOn: string | null;
+  /** Legacy public path; the website looks up logos in apps/web/src/assets/partners/<code>.* */
   logoPath: string | null;
+  /** Home-page grouping ("Prepared in consultation with", D-38) */
+  group?: PartnerGroup;
+  /** Proposed role, worded as in the Master Concept Note §12 */
+  role?: string;
+  /** Code of the consortium this organisation belongs to */
+  memberOf?: string;
 };
 
 export const branding = {
@@ -75,9 +84,72 @@ export const branding = {
   motto: "Monitor. Strengthen. Document.",
   status: "Proposed five-year programme",
   /** Never present NCCI as a government department or imply endorsement. */
+  /**
+   * Partners for the home-page section and footer (D-34, D-38). To show one: record
+   * the written authorisation in docs/decisions (D-34), then set activated: true,
+   * authorisationReference and authorisedOn here. Logos: apps/web/src/assets/partners/.
+   */
   partners: [
-    { code: "SHHMU", name: "State House Health Monitoring Unit", activated: false, authorisationReference: null, authorisedOn: null, logoPath: null },
-    { code: "MOH", name: "Ministry of Health", activated: false, authorisationReference: null, authorisedOn: null, logoPath: null },
+    {
+      code: "SHHMU",
+      name: "State House Health Monitoring Unit",
+      activated: false,
+      authorisationReference: null,
+      authorisedOn: null,
+      logoPath: null,
+      group: "institutional",
+      role: "Strategic monitoring alignment, review of approved aggregate findings and follow-up on agreed institutional actions within mandate.",
+    },
+    {
+      code: "MOH",
+      name: "Ministry of Health",
+      activated: false,
+      authorisationReference: null,
+      authorisedOn: null,
+      logoPath: null,
+      group: "institutional",
+      role: "Policy and technical stewardship, standards and coordination with existing health systems.",
+    },
+    {
+      code: "CEC",
+      name: "Care Economy Consortium",
+      activated: false,
+      authorisationReference: null,
+      authorisedOn: null,
+      logoPath: null,
+      group: "consortium",
+      role: "Proposed programme coordination, partnerships and sustainability, subject to legal and institutional arrangements.",
+    },
+    {
+      code: "QRAFT",
+      name: "Qraft Academy",
+      activated: false,
+      authorisationReference: null,
+      authorisedOn: null,
+      logoPath: null,
+      group: "consortium",
+      memberOf: "CEC",
+    },
+    {
+      code: "TNU",
+      name: "Teach Nations Uganda",
+      activated: false,
+      authorisationReference: null,
+      authorisedOn: null,
+      logoPath: null,
+      group: "consortium",
+      memberOf: "CEC",
+    },
+    {
+      code: "AFHIRI",
+      name: "African Health Informatics Research Institute (AfHIRI)",
+      activated: false,
+      authorisationReference: null,
+      authorisedOn: null,
+      logoPath: null,
+      group: "consortium",
+      memberOf: "CEC",
+    },
   ] as PartnerBranding[],
 } as const;
 

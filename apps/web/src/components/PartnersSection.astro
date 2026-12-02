@@ -1,0 +1,110 @@
+---
+/**
+ * Home page: "Prepared in consultation with" (D-38).
+ * Renders nothing unless at least one partner is authorised (see src/lib/partners.ts).
+ * Roles are worded as in the Master Concept Note §12 and marked as proposed.
+ */
+import { Image } from "astro:assets";
+import Callout from "./Callout.astro";
+import { partnerLogo, partnerPreview, visiblePartners } from "../lib/partners";
+
+const partners = visiblePartners();
+const institutional = partners.filter((p) => p.group === "institutional");
+const consortium = partners.find((p) => p.code === "CEC");
+const members = partners.filter((p) => p.memberOf === "CEC");
+const ungrouped = partners.filter((p) => !p.group);
+---
+
+{partners.length > 0 && (
+  <section class="section section--tint partners-home" aria-labelledby="partners-title">
+    <div class="container">
+      {partnerPreview && (
+        <Callout variant="warning" label="Local preview only" class="mb-8">
+          <p>
+            These partners are not yet authorised for publication. This preview is
+            built only on a local machine and never on Netlify.
+          </p>
+        </Callout>
+      )}
+
+      <div class="section-head">
+        <div>
+          <h2 id="partners-title">Prepared in consultation with</h2>
+          <p>
+            Institutional roles described on this site are proposed and subject to
+            confirmation by the relevant authorities; no government endorsement or
+            funding commitment is implied.
+          </p>
+        </div>
+      </div>
+
+      {institutional.length > 0 && (
+        <div class="partner-group">
+          <h3 class="partner-group__title">Institutional consultation</h3>
+          <ul class="partner-grid" role="list">
+            {institutional.map((p) => {
+              const logo = partnerLogo(p.code);
+              return (
+                <li class="partner-card">
+                  <div class="partner-card__logo">
+                    {logo ? (
+                      <Image src={logo} alt={p.name} height={64} densities={[1, 2]} />
+                    ) : (
+                      <span class="partner-card__name-tile">{p.name}</span>
+                    )}
+                  </div>
+                  <div class="partner-card__text">
+                    {logo && <p class="partner-card__name">{p.name}</p>}
+                    {p.role && <p class="small"><span class="partner-card__label">Proposed role:</span> {p.role}</p>}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+
+      {(consortium || members.length > 0) && (
+        <div class="partner-group">
+          <h3 class="partner-group__title">{consortium?.name ?? "Care Economy Consortium"}</h3>
+          {consortium?.role && (
+            <p class="small partner-group__role"><span class="partner-card__label">Proposed role:</span> {consortium.role}</p>
+          )}
+          <ul class="partner-grid partner-grid--members" role="list">
+            {[...(consortium ? [consortium] : []), ...members].map((p) => {
+              const logo = partnerLogo(p.code);
+              return (
+                <li class="partner-card partner-card--compact">
+                  <div class="partner-card__logo">
+                    {logo ? (
+                      <Image src={logo} alt={p.name} height={64} densities={[1, 2]} />
+                    ) : (
+                      <span class="partner-card__name-tile">{p.name}</span>
+                    )}
+                  </div>
+                  {logo && <p class="partner-card__name">{p.name}</p>}
+                  <p class="small muted">{p.memberOf ? "Consortium member" : "Consortium"}</p>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+
+      {ungrouped.length > 0 && (
+        <ul class="partner-grid" role="list">
+          {ungrouped.map((p) => {
+            const logo = partnerLogo(p.code);
+            return (
+              <li class="partner-card partner-card--compact">
+                <div class="partner-card__logo">
+                  {logo ? <Image src={logo} alt={p.name} height={64} densities={[1, 2]} /> : <span class="partner-card__name-tile">{p.name}</span>}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  </section>
+)}

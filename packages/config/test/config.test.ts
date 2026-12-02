@@ -115,6 +115,15 @@ describe("SOT-10 branding", () => {
       ]),
     ).toHaveLength(1);
   });
+  it("lists the consultation partners and consortium members, all switched off until authorised (D-38)", () => {
+    expect(branding.partners.map((p) => p.code)).toEqual(["SHHMU", "MOH", "CEC", "QRAFT", "TNU", "AFHIRI"]);
+    for (const p of branding.partners) {
+      expect(p.activated, p.code).toBe(false);
+      expect(p.authorisationReference, p.code).toBeNull();
+    }
+    expect(branding.partners.filter((p) => p.memberOf === "CEC").map((p) => p.code)).toEqual(["QRAFT", "TNU", "AFHIRI"]);
+  });
+
   it("does not describe NCCI as a government body", () => {
     expect(JSON.stringify(branding)).not.toMatch(/Republic of Uganda/);
   });

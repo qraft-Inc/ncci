@@ -185,6 +185,15 @@ describe("brand governance rules (docs/BRAND.md §9, §10)", () => {
     for (const { f, s } of pages) expect(s, f).not.toMatch(/imagekit\.io/);
   });
 
+  it("shows no partners section or partner logos while no partner is authorised (D-34, D-38)", () => {
+    for (const { f, s } of pages) {
+      expect(s, f).not.toContain("partners-home");
+      expect(s, f).not.toContain("Prepared in consultation with</");
+      expect(s, f).not.toMatch(/_astro\/shhmu\./);
+      expect(s, f).not.toContain("Local preview only");
+    }
+  });
+
   it("does not use the old \"NC\" monogram as the brand", () => {
     for (const { f, s } of pages) expect(s, f).not.toMatch(/>\s*NC\s*</);
   });

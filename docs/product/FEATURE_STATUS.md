@@ -31,6 +31,7 @@
 | H-01 | Netlify configuration for the public website (D-35): build, security headers, legacy redirect, branded 404 page | tested | `netlify.toml`; `apps/web/test/site.test.ts` (Netlify hosting) | **Deployed** once the programme team connects the repository in Netlify. Menu pages not yet built show the "being prepared" 404 page. |
 | H-02 | Brand refresh (D-36, docs/BRAND.md): tokens, header and footer, home page, pillar hub and pages, Digital Ecosystem, 404 page, style guide, print stylesheet | tested | `apps/web/test/site.test.ts` (brand governance), Lighthouse and axe in `CHANGELOG-UIUX.md` | Branch `ui-ux-brand-refresh`; deployed after review and merge |
 | H-03 | Resources page with the Master Concept Note PDF (D-37), self-hosted and checksum-tested | tested | `apps/web/test/site.test.ts` | Deployed after merge to `main` |
+| H-04 | Home-page "Prepared in consultation with" partners section (D-38) | tested | `apps/web/test/site.test.ts`, `packages/config/test/config.test.ts` | **Hidden** until partner authorisations are recorded (D-34) |
 
 ## Sprint 1 — Mbarara demonstration (M0)
 

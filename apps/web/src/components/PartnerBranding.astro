@@ -1,32 +1,36 @@
 ---
 /**
- * Institutional partner branding (SOT-10, D-18, BRAND §2).
+ * Footer partner strip (SOT-10, D-18, D-34, BRAND §2).
  * Renders ONLY partners that are activated AND have a recorded written
  * authorisation (@ncci/config), plus the optional partners strip image when
  * src/lib/brand.ts records its authorisation. By default it renders nothing.
+ * Never affected by the local preview flag.
  */
 import { Image } from "astro:assets";
 import { activePartnerBranding } from "@ncci/config";
 import { brandAssets, showPartnersStrip } from "../lib/brand";
+import { partnerLogo } from "../lib/partners";
 
 const partners = activePartnerBranding();
 ---
 
 {(partners.length > 0 || showPartnersStrip) && (
   <section aria-label="Institutional partners" class="partners">
-    <p class="footer__heading">Partners and endorsements</p>
+    <p class="footer__heading">Prepared in consultation with</p>
     <ul class="partners__list" role="list">
       {showPartnersStrip && (
         <li class="partners__tile">
           <Image src={brandAssets.partners!} alt="Authorised partners" height={48} />
         </li>
       )}
-      {partners.map((p) => (
-        <li class="partners__tile">
-          {p.logoPath && <img src={p.logoPath} alt={p.name} height="48" />}
-          <span>{p.name}</span>
-        </li>
-      ))}
+      {partners.map((p) => {
+        const logo = partnerLogo(p.code);
+        return (
+          <li class="partners__tile">
+            {logo ? <Image src={logo} alt={p.name} height={48} densities={[1, 2]} /> : <span>{p.name}</span>}
+          </li>
+        );
+      })}
     </ul>
   </section>
 )}

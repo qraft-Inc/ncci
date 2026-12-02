@@ -4,6 +4,7 @@ import Button from "../components/Button.astro";
 import Callout from "../components/Callout.astro";
 import Icon, { type IconName } from "../components/Icon.astro";
 import ImageSlot from "../components/ImageSlot.astro";
+import PartnersSection from "../components/PartnersSection.astro";
 import PillarCircle from "../components/PillarCircle.astro";
 import StatusTag from "../components/StatusTag.astro";
 import { pillarIcons, systemIcons, componentIcons } from "../lib/icons";
@@ -347,4 +348,7 @@ const previewSystems = new Set(["B", "C"]);
       </div>
     </div>
   </section>
+
+  <!-- 8. Prepared in consultation with (renders only authorised partners, D-38) -->
+  <PartnersSection />
 </BaseLayout>
