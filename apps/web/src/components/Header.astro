@@ -1,83 +1,93 @@
 ---
-import { branding } from "@ncci/config";
-import { primaryNav } from "../lib/nav";
+import Icon from "./Icon.astro";
+import Wordmark from "./Wordmark.astro";
+import { contactNav, isCurrent, primaryNav, resourcesNav } from "../lib/nav";
 
 const { pathname } = Astro.url;
-
-function isActive(href: string) {
-  if (href === "/") return pathname === "/";
-  return pathname.startsWith(href);
-}
+const resourcesCurrent = resourcesNav.some((i) => isCurrent(pathname, i.href));
 ---
 
-<header class="border-b border-rule bg-white">
-  <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-    <a href="/" class="flex items-center gap-3 shrink-0">
-      <span class="flex h-10 w-10 items-center justify-center rounded-sm bg-navy text-sm font-serif font-bold text-white">
-        NC
-      </span>
-      <span class="leading-tight">
-        <span class="block font-serif text-base font-semibold text-navy sm:text-lg">
-          {branding.programmeName}
-        </span>
-        <span class="block text-xs tracking-wide text-muted">
-          {branding.tagline}
-        </span>
-      </span>
+<header class="site-header" data-site-header>
+  <div class="container site-header__bar">
+    <a href="/" class="brand">
+      <Wordmark showTagline />
     </a>
 
-    <!-- Checkbox-driven mobile menu: no client-side JS required -->
-    <input type="checkbox" id="nav-toggle" class="peer sr-only" aria-hidden="true" />
-    <label
-      for="nav-toggle"
-      class="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded border border-rule text-navy lg:hidden"
-    >
-      <span class="sr-only">Toggle menu</span>
-      <svg class="icon-menu h-5 w-5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-        <path d="M3 5h14M3 10h14M3 15h14" stroke-linecap="round" />
-      </svg>
-      <svg class="icon-close h-5 w-5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-        <path d="M5 5l10 10M15 5L5 15" stroke-linecap="round" />
-      </svg>
-    </label>
+    <nav class="nav" aria-label="Primary">
+      <ul class="nav__list" role="list">
+        {primaryNav.map((item) => (
+          <li>
+            <a href={item.href} class="nav__link" aria-current={isCurrent(pathname, item.href) ? "page" : undefined}>
+              {item.label}
+            </a>
+          </li>
+        ))}
+        <li>
+          <details class="nav-more" data-nav-more>
+            <summary class:list={["nav__link", { "is-current": resourcesCurrent }]}>
+              Resources <Icon name="ChevronDown" size="sm" />
+            </summary>
+            <ul class="nav-more__panel" role="list">
+              {resourcesNav.map((item) => (
+                <li>
+                  <a href={item.href} aria-current={isCurrent(pathname, item.href) ? "page" : undefined}>
+                    {item.label}
+                    {item.preview && <span class="chip chip--preview">Preview</span>}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </details>
+        </li>
+      </ul>
+      <a
+        href={contactNav.href}
+        class="btn btn--secondary btn--sm"
+        aria-current={isCurrent(pathname, contactNav.href) ? "page" : undefined}
+      >
+        {contactNav.label}
+      </a>
+    </nav>
 
-    <nav
-      aria-label="Primary"
-      class="hidden w-full flex-col gap-1 border-t border-rule pb-2 pt-3 peer-checked:flex lg:flex lg:w-auto lg:flex-row lg:gap-1 lg:border-0 lg:p-0"
+    <button
+      type="button"
+      class="menu-button"
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+      data-menu-button
     >
-      {primaryNav.map((item) => (
-        <a
-          href={item.href}
-          class:list={[
-            "rounded px-3 py-2 text-sm font-medium transition-colors",
-            isActive(item.href)
-              ? "bg-tint text-navy"
-              : "text-ink hover:bg-tint hover:text-navy",
-          ]}
-          aria-current={isActive(item.href) ? "page" : undefined}
-        >
-          {item.label}
-        </a>
-      ))}
+      <Icon name="Menu" size="sm" class="icon-open" />
+      <Icon name="X" size="sm" class="icon-close" />
+      <span data-menu-label>Menu</span>
+    </button>
+  </div>
+
+  <div id="mobile-menu" class="mobile-panel" hidden data-mobile-panel>
+    <nav class="container mobile-panel__inner" aria-label="Primary (mobile)">
+      <ul role="list">
+        {primaryNav.map((item) => (
+          <li>
+            <a href={item.href} aria-current={isCurrent(pathname, item.href) ? "page" : undefined}>{item.label}</a>
+          </li>
+        ))}
+      </ul>
+      <p class="eyebrow mobile-panel__group">Resources</p>
+      <ul role="list">
+        {resourcesNav.map((item) => (
+          <li>
+            <a href={item.href} aria-current={isCurrent(pathname, item.href) ? "page" : undefined}>
+              {item.label}
+              {item.preview && <span class="chip chip--preview">Preview</span>}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <a href={contactNav.href} class="btn btn--secondary">{contactNav.label}</a>
     </nav>
   </div>
 </header>
 
-<style>
-  /* Mobile nav sits below the bar in normal flow when the checkbox is checked */
-  #nav-toggle:checked ~ nav {
-    display: flex;
-  }
-
-  .icon-close {
-    display: none;
-  }
-
-  #nav-toggle:checked ~ label .icon-menu {
-    display: none;
-  }
-
-  #nav-toggle:checked ~ label .icon-close {
-    display: block;
-  }
-</style>
+<script>
+  import { initHeader } from "../scripts/header";
+  initHeader();
+</script>

@@ -1,0 +1,35 @@
+---
+/**
+ * Photography slot (BRAND §7). Renders an optimised <picture> (AVIF, WebP and a
+ * fallback) with width and height when the file exists in src/assets/images/,
+ * and nothing otherwise, so the layout looks finished without it.
+ */
+import { Picture } from "astro:assets";
+import { imageFor, type ImageSlotSpec } from "../lib/images";
+
+interface Props {
+  slot: ImageSlotSpec;
+  alt: string;
+  sizes?: string;
+  eager?: boolean;
+  class?: string;
+}
+
+const { slot, alt, sizes = "(max-width: 768px) 100vw, 560px", eager = false, class: className = "" } = Astro.props;
+const src = imageFor(slot);
+const widths = slot.ratio === "16x9" ? [640, 960, 1280, 1600] : [400, 640, 960];
+---
+
+{src && (
+  <figure class:list={["media", `media--${slot.ratio}`, className]}>
+    <Picture
+      src={src}
+      alt={alt}
+      formats={["avif", "webp"]}
+      widths={widths.filter((w) => w <= src.width)}
+      sizes={sizes}
+      loading={eager ? "eager" : "lazy"}
+      decoding="async"
+    />
+  </figure>
+)}

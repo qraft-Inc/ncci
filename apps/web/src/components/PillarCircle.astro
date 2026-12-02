@@ -1,0 +1,97 @@
+---
+/**
+ * Four-pillar circle (BRAND §2, §6.4).
+ *
+ * If the official artwork exists (src/assets/brand/circle.*), it is shown, except in
+ * `interactive` mode. Otherwise this draws an interim SVG diagram: four segments in
+ * the pillar colours, numerals I–IV and "NCCI" at the centre. It is never rotated
+ * or recoloured per page.
+ *
+ * Modes:
+ *  - decorative (default): aria-hidden, for use next to text that names the pillars
+ *  - labelled: role="img" with the four pillar names
+ *  - interactive: each segment links to its pillar page (pillar hub)
+ */
+import { Picture } from "astro:assets";
+import { pillars } from "@ncci/config";
+import { brandAssets } from "../lib/brand";
+
+interface Props {
+  mode?: "decorative" | "labelled" | "interactive";
+  class?: string;
+  /** Rendered width hint for the official image, in CSS pixels */
+  width?: number;
+  loading?: "eager" | "lazy";
+  /** Unique id prefix when more than one labelled circle is on a page */
+  id?: string;
+}
+
+const { mode = "decorative", class: className = "", width = 460, loading = "lazy" } = Astro.props;
+const useOfficial = brandAssets.circle && mode !== "interactive";
+const label = `The four NCCI pillars: ${pillars.map((p) => `${p.numeral}. ${p.name}`).join("; ")}.`;
+
+const C = 200;
+const R = 192;
+const r = 92;
+const GAP = 2.4;
+const rad = (deg: number) => (deg * Math.PI) / 180;
+const pt = (radius: number, deg: number) =>
+  `${(C + radius * Math.sin(rad(deg))).toFixed(2)} ${(C - radius * Math.cos(rad(deg))).toFixed(2)}`;
+
+const segments = pillars.map((p, i) => {
+  // I top-left, II top-right, III bottom-right, IV bottom-left (reading order)
+  const start = 270 + i * 90 + GAP / 2;
+  const end = start + 90 - GAP;
+  const d = [
+    `M ${pt(R, start)}`,
+    `A ${R} ${R} 0 0 1 ${pt(R, end)}`,
+    `L ${pt(r, end)}`,
+    `A ${r} ${r} 0 0 0 ${pt(r, start)}`,
+    "Z",
+  ].join(" ");
+  const mid = start + (90 - GAP) / 2;
+  const [x, y] = pt((R + r) / 2, mid).split(" ");
+  return { p, d, x, y };
+});
+
+const uid = Astro.props.id ?? "pillar-circle";
+---
+
+{useOfficial ? (
+  <Picture
+    src={brandAssets.circle!}
+    formats={["avif", "webp"]}
+    widths={[Math.round(width / 2), width, width * 2]}
+    sizes={`(max-width: 1023px) 300px, ${width}px`}
+    alt={mode === "decorative" ? "" : label}
+    class:list={["pillar-circle", className]}
+    loading={loading}
+  />
+) : (
+  <svg
+    viewBox="0 0 400 400"
+    class:list={["pillar-circle", className]}
+    {...(mode === "decorative"
+      ? { "aria-hidden": "true", focusable: "false" }
+      : mode === "labelled"
+        ? { role: "img", "aria-labelledby": `${uid}-t` }
+        : { role: "group", "aria-label": "The four pillars" })}
+  >
+    {mode === "labelled" && <title id={`${uid}-t`}>{label}</title>}
+    {segments.map(({ p, d, x, y }) =>
+      mode === "interactive" ? (
+        <a href={`/pillars/${p.slug}/`} class="pc-link" data-p={p.number} aria-label={`Pillar ${p.numeral}: ${p.name}`}>
+          <path d={d} class={`pc-seg pc-seg--${p.number}`} />
+          <text x={x} y={y} class={`pc-num pc-num--${p.number}`} text-anchor="middle" dominant-baseline="central">{p.numeral}</text>
+        </a>
+      ) : (
+        <g data-p={p.number}>
+          <path d={d} class={`pc-seg pc-seg--${p.number}`} />
+          <text x={x} y={y} class={`pc-num pc-num--${p.number}`} text-anchor="middle" dominant-baseline="central">{p.numeral}</text>
+        </g>
+      ),
+    )}
+    <circle cx={C} cy={C} r={r - 8} class="pc-centre" />
+    <text x={C} y={C} class="pc-centre-text" text-anchor="middle" dominant-baseline="central">NCCI</text>
+  </svg>
+)}

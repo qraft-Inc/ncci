@@ -1,20 +1,36 @@
 ---
+/**
+ * Notices and callouts (BRAND §6.8). Always an icon plus text, never colour alone.
+ *  - governance:   tint fill, info icon ("proposed", "not a government department")
+ *  - confidential: green-100 fill, lock icon
+ *  - warning:      amber fill, triangle icon (safeguards)
+ *  - success / error: form states
+ */
+import Icon, { type IconName } from "./Icon.astro";
+
 interface Props {
-  /** Short label shown above the callout, e.g. "THE PILOT QUESTION" */
   label?: string;
-  /** "principle" = gold left-border emphasis (used sparingly); "info" = teal/navy tint */
-  variant?: "info" | "principle";
+  variant?: "governance" | "confidential" | "warning" | "success" | "error";
+  /** Heading level for the label, when it should be a heading */
+  as?: "p" | "h2" | "h3";
+  class?: string;
+  role?: "status" | "alert";
 }
 
-const { label, variant = "info" } = Astro.props;
-const borderColor = variant === "principle" ? "border-gold" : "border-teal";
+const { label, variant = "governance", as: Tag = "p", class: className = "", role } = Astro.props;
+const icons: Record<NonNullable<Props["variant"]>, IconName> = {
+  governance: "Info",
+  confidential: "Lock",
+  warning: "TriangleAlert",
+  success: "CircleCheck",
+  error: "CircleAlert",
+};
 ---
 
-<div class:list={["border-l-4 bg-tint px-5 py-4", borderColor]}>
-  {label && (
-    <p class="text-xs font-semibold uppercase tracking-wide text-navy">{label}</p>
-  )}
-  <div class="prose-ncci mt-1 text-sm text-ink [&>p]:mt-0">
+<div class:list={["notice", `notice--${variant}`, className]} role={role}>
+  <Icon name={icons[variant]} class="notice__icon" />
+  <div>
+    {label && <Tag class="notice__title">{label}</Tag>}
     <slot />
   </div>
 </div>

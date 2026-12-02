@@ -1,0 +1,35 @@
+---
+/**
+ * NCCI wordmark (BRAND §2). Uses the official logo file when it is supplied
+ * (src/assets/brand/logo.* or logo-white.*). Until then: the interim four-pillar
+ * mark plus "NCCI" and the full name set in text (never "NC" alone).
+ */
+import { Image } from "astro:assets";
+import { branding } from "@ncci/config";
+import { brandAssets } from "../lib/brand";
+import PillarCircle from "./PillarCircle.astro";
+
+interface Props {
+  variant?: "default" | "reversed";
+  showTagline?: boolean;
+}
+
+const { variant = "default", showTagline = false } = Astro.props;
+const logo = variant === "reversed" ? brandAssets.logoWhite : brandAssets.logo;
+---
+
+{logo ? (
+  <span class="brand__text">
+    <Image src={logo} alt={branding.programmeName} class="brand__logo" height={40} loading="eager" />
+    {showTagline && <span class="brand__tagline">{branding.tagline}</span>}
+  </span>
+) : (
+  <>
+    <PillarCircle class={variant === "reversed" ? "footer__circle" : "brand__mark"} />
+    <span class="brand__text">
+      <span class="brand__name">NCCI</span>
+      <span class="brand__full">{branding.programmeName}</span>
+      {showTagline && <span class="brand__tagline">{branding.tagline}</span>}
+    </span>
+  </>
+)}

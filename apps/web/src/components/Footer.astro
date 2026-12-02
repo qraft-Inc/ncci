@@ -2,63 +2,66 @@
 import { branding } from "@ncci/config";
 import { footerPrimary, footerSecondary } from "../lib/nav";
 import PartnerBranding from "./PartnerBranding.astro";
+import Wordmark from "./Wordmark.astro";
 
 const year = new Date().getFullYear();
 ---
 
-<footer class="border-t border-rule bg-tint-2">
-  <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-    <div class="grid gap-10 md:grid-cols-[1.3fr_1fr_1fr]">
-      <div>
-        <p class="font-serif text-lg font-semibold text-navy">
-          {branding.programmeName}
-        </p>
-        <p class="mt-1 text-sm italic text-muted">{branding.tagline}</p>
-        <p class="mt-3 max-w-sm text-sm text-muted">
+<footer class="site-footer on-dark">
+  <div class="container">
+    <div class="footer__grid">
+      <section aria-labelledby="footer-about">
+        <h2 id="footer-about" class="sr-only">About NCCI</h2>
+        <a href="/" class="footer__brand">
+          <Wordmark variant="reversed" />
+        </a>
+        <p class="footer__muted">{branding.tagline}</p>
+        <p class="footer__about">
           A proposed five-year, technology-enabled healthcare workforce
           wellbeing and health-system strengthening initiative, prepared for
           institutional consultation with the State House Health Monitoring
           Unit, the Ministry of Health, health facilities and strategic
           partners.
         </p>
-        <p class="mt-4 text-xs text-muted">
+        <p class="footer__muted footer__about">
           NCCI is not a government department. Institutional roles described
           on this site are proposed and subject to confirmation by the
           relevant authorities; no government endorsement or funding
-          commitment is implied. See
-          <a href="/about/#governance" class="underline underline-offset-2 hover:text-teal">governance</a>.
+          commitment is implied. See <a href="/about/#governance">governance</a>.
         </p>
         <PartnerBranding />
-      </div>
+      </section>
 
-      <nav aria-label="Footer: programme">
-        <h2 class="text-sm font-semibold uppercase tracking-wide text-navy">Programme</h2>
-        <ul class="mt-3 space-y-2 text-sm">
-          {footerPrimary.map((item) => (
-            <li><a href={item.href} class="text-ink hover:text-teal">{item.label}</a></li>
+      <nav class="footer__nav" aria-labelledby="footer-explore">
+        <h2 id="footer-explore" class="footer__heading">Explore</h2>
+        <ul class="footer__links" role="list">
+          {[...footerPrimary, ...footerSecondary.filter((i) => i.href !== "/contact/")].map((item) => (
+            <li>
+              <a href={item.href}>
+                {item.label}{item.preview && <span class="footer__muted">&nbsp;(preview)</span>}
+              </a>
+            </li>
           ))}
         </ul>
       </nav>
 
-      <nav aria-label="Footer: directory and resources">
-        <h2 class="text-sm font-semibold uppercase tracking-wide text-navy">Directory &amp; resources</h2>
-        <ul class="mt-3 space-y-2 text-sm">
-          {footerSecondary.map((item) => (
-            <li><a href={item.href} class="text-ink hover:text-teal">{item.label}</a></li>
-          ))}
+      <section aria-labelledby="footer-legal">
+        <h2 id="footer-legal" class="footer__heading">Legal and contact</h2>
+        <p class="footer__about">
+          NCCI does not provide medical, psychological, legal or financial
+          advice. The programme trains, convenes and refers; it does not
+          diagnose, treat, certify or assess fitness to practise. Listings in
+          the Support Directory are not an endorsement by NCCI, the Ministry of
+          Health or the State House Health Monitoring Unit.
+        </p>
+        <ul class="footer__links" role="list">
+          <li><a href="/contact/">Contact NCCI</a></li>
         </ul>
-      </nav>
+      </section>
     </div>
 
-    <div class="mt-10 border-t border-rule pt-6 text-xs leading-relaxed text-muted">
+    <div class="footer__bottom footer__muted">
       <p>
-        NCCI does not provide medical, psychological, legal or financial
-        advice. The programme trains, convenes and refers; it does not
-        diagnose, treat, certify or assess fitness to practise. Listings in
-        the Support Directory are not an endorsement by NCCI, the Ministry of
-        Health or the State House Health Monitoring Unit.
-      </p>
-      <p class="mt-3">
         &copy; {year} {branding.programmeName}. Content on this site is drawn
         from the NCCI Master Concept Note (December 2026); figures marked as
         proposed or indicative are not approved allocations.

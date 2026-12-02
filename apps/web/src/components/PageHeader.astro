@@ -1,0 +1,38 @@
+---
+/** Inner page header: breadcrumb, eyebrow, H1, lead (BRAND §11). */
+export type Crumb = { label: string; href?: string };
+
+interface Props {
+  title: string;
+  lead?: string;
+  eyebrow?: string;
+  crumbs: Crumb[];
+  /** Adds the pillar-colour top border and eyebrow (on a page with data-pillar) */
+  pillar?: boolean;
+}
+
+const { title, lead, eyebrow, crumbs, pillar = false } = Astro.props;
+---
+
+<div class:list={["page-header", { "page-header--pillar": pillar }]}>
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <ol>
+        {crumbs.map((c, i) => (
+          <li>
+            {c.href && i < crumbs.length - 1 ? <a href={c.href}>{c.label}</a> : <span aria-current="page">{c.label}</span>}
+          </li>
+        ))}
+      </ol>
+    </nav>
+    {(eyebrow || Astro.slots.has("badge")) && (
+      <div class="page-header__eyebrow">
+        <slot name="badge" />
+        {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+      </div>
+    )}
+    <h1>{title}</h1>
+    {lead && <p class="lead">{lead}</p>}
+    {Astro.slots.has("default") && <div class="page-header__chips"><slot /></div>}
+  </div>
+</div>
