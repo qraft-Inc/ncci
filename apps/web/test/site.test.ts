@@ -194,6 +194,11 @@ describe("brand governance rules (docs/BRAND.md §9, §10)", () => {
     }
   });
 
+  it("never uses the word \"pilot\" on the website (D-39)", () => {
+    for (const { f, s } of pages) expect(s.match(/pilot/gi), f).toBeNull();
+    for (const f of files(DIST, [".css", ".js"])) expect(readFileSync(f, "utf8").match(/pilot/gi), f).toBeNull();
+  });
+
   it("does not use the old \"NC\" monogram as the brand", () => {
     for (const { f, s } of pages) expect(s, f).not.toMatch(/>\s*NC\s*</);
   });

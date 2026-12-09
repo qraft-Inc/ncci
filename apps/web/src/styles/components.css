@@ -935,7 +935,7 @@
   }
 }
 
-/* ---------- Pilot levels band (BRAND §6.7) ---------- */
+/* ---------- First-phase levels band (BRAND §6.7) ---------- */
 .levels {
   display: grid;
   gap: var(--sp-4);
@@ -1540,11 +1540,11 @@ textarea.input {
   background: var(--ncci-white);
 }
 
-.pilot-lead {
+.phase-lead {
   color: rgba(255, 255, 255, 0.92);
 }
 
-.pilot-note {
+.phase-note {
   margin-top: var(--sp-12);
   max-width: var(--prose);
   font-size: var(--fs-small);

@@ -14,7 +14,7 @@ This guideline aligns the website with the NCCI training decks, facilitator guid
 | **Tagline** | *Caring for the people who care for Uganda.* |
 | **Personality** | Calm, credible, humane, institutional but warm. A health-systems programme, not a charity appeal and not a tech start-up. |
 | **Audiences** | (1) Institutional leaders: hospital directors, district health officers, ministries, funders. (2) Healthcare workers: nurses, midwives, clinicians, support staff. |
-| **One idea** | Caring for the carers strengthens the whole health system. Four pillars, three digital systems, pilot first. |
+| **One idea** | Caring for the carers strengthens the whole health system. Four pillars, three digital systems, phased implementation. |
 
 ---
 
@@ -103,7 +103,7 @@ Line length 60–75 characters for prose. No text below 15 px. Left-aligned, nev
 - **Spacing scale (8-pt):** 4, 8, 12, 16, 24, 32, 48, 64, 96. Section vertical padding 64 px mobile, 96 px desktop.
 - **Radius:** 8 px (buttons, inputs), 16 px (cards, panels), 999 px (pills, badges).
 - **Elevation:** one soft shadow only: `0 1px 2px rgba(6,58,43,.08), 0 8px 24px rgba(6,58,43,.08)`. Prefer borders (`--ncci-line`) over shadows.
-- **Section rhythm:** alternate white and tint (`#F1F6F3`); one deep-green band per page at most (e.g. pilot levels, final call to action).
+- **Section rhythm:** alternate white and tint (`#F1F6F3`); one deep-green band per page at most (e.g. first-phase levels, final call to action).
 - Avoid left-border-only cards, gradients and decorative blobs. Pillar identity is carried by a **top border or number badge** in the pillar colour.
 
 ---
@@ -130,7 +130,7 @@ Line length 60–75 characters for prose. No text below 15 px. Left-aligned, nev
 
 ### 6.4 Hero
 - Deep-green (`#063A2B`) or light tint, two-column ≥1024 px: eyebrow, H1, lead, two CTAs, and a fact strip. Right column: the **four-pillar circle** (≤460 px, decorative `alt=""` if adjacent text names the pillars, otherwise descriptive alt).
-- Fact strip (Five years · Pilot-first · 4 operational pillars · 3 digital systems) as four large numerals/words with small labels, in white or tint tiles.
+- Fact strip (Five years · Phased · 4 operational pillars · 3 digital systems) as four large numerals/words with small labels, in white or tint tiles.
 - The governance disclaimer sits directly below the CTAs in 15 px muted text, never hidden.
 
 ### 6.5 Process / cycle
@@ -139,7 +139,7 @@ The nine-step continuous improvement cycle (Monitor → Assess → Diagnose → 
 ### 6.6 Delivery packages (2 / 3 / 5 days)
 Keep as a **semantic `<table>` with `<caption>`, `<th scope>`** on desktop; on mobile reflow each row to a stacked card (CSS only) without removing table semantics. Header row deep green with white text.
 
-### 6.7 Pilot levels band
+### 6.7 First-phase levels band
 Deep-green band, five facility levels as a horizontal stepper (vertical on mobile), white text, gold used only for the step numerals.
 
 ### 6.8 Callouts and notices
@@ -166,7 +166,7 @@ Deep green, three columns (About NCCI, Explore, Legal and contact), the wordmark
 ## 8. Voice and tone
 
 - **Plain, respectful, specific.** Short sentences. Active voice. Write for a busy hospital director and a tired nurse alike.
-- **Cautious and consultation-oriented.** The programme is *proposed* and *pilot-first*. Use "proposed", "pilot", "in consultation with". Avoid "will transform", "revolutionary", "guaranteed".
+- **Cautious and consultation-oriented.** The programme is *proposed* and *phased*. Use "proposed", "first phase", "initial implementation", "in consultation with". **Never use "pilot"** on the website: it is not preferred language in health (D-39). Avoid "will transform", "revolutionary", "guaranteed".
 - **Dignified language.** "Healthcare workers", "caretakers", "colleagues", never "victims" or "burnt-out staff".
 - **UK/Uganda English** (organisation, programme, centre).
 - Use the name pattern "NCCI" after first mention; "the Initiative" sparingly.
@@ -177,7 +177,7 @@ Deep green, three columns (About NCCI, Explore, Legal and contact), the wordmark
 
 1. NCCI is **not a government department**; no government endorsement or funding is implied. State this in the hero area of Home and About and in the footer.
 2. Government or partner branding appears **only with written authorisation**.
-3. The programme is described as **proposed, five-year, pilot-first**.
+3. The programme is described as **proposed, five-year, phased**.
 4. The **digital systems are not pillars**; the site states there are four operational pillars plus three enabling systems.
 5. **Assessments are anonymous** and **never used for disciplinary decisions**; repeat this wherever assessment is mentioned.
 6. **Support Directory listings are not endorsements.**
@@ -199,11 +199,11 @@ Deep green, three columns (About NCCI, Explore, Legal and contact), the wordmark
 
 | Page | Emphasis |
 |---|---|
-| Home | Hero with circle; problem in brief with improvement cycle; four pillar cards; three systems; flexible delivery table; pilot band; two routes in; footer |
-| About | Problem, pilot, governance anchors as clear sub-navigation (sticky in-page contents on desktop) |
+| Home | Hero with circle; problem in brief with improvement cycle; four pillar cards; three systems; flexible delivery table; first-phase band; two routes in; footer |
+| About | Problem, first phase, governance anchors as clear sub-navigation (sticky in-page contents on desktop) |
 | Pillars (hub + 4) | Hub shows the circle interactively (hover/focus highlights a pillar); each pillar page in its pillar colour with outcomes, activities and links to the related system |
 | How It Works | Cycle stepper, confidentiality section prominent |
-| For Institutions | Decision-maker view: scope, packages, pilot levels, governance, one clear contact CTA |
+| For Institutions | Decision-maker view: scope, packages, first-phase levels, governance, one clear contact CTA |
 | Digital Ecosystem | Systems A/B/C as three cards with consistent structure |
 | Resources / Directory / Knowledge Hub / Learning Academy | Searchable-looking lists, preview chips, disclaimers |
 | Contact | Short form plus direct details, response expectation |
@@ -244,6 +244,6 @@ Deep green, three columns (About NCCI, Explore, Legal and contact), the wordmark
 | Use the real wordmark and four-pillar circle | Use the "NC" text box or recolour the circle |
 | Colour pillar pages by pillar | Give digital systems pillar colours |
 | Keep every disclaimer visible and legible | Hide governance wording in tiny grey text |
-| Write "proposed", "pilot-first" | Overpromise outcomes or imply government backing |
+| Write "proposed", "phased", "first phase" | Overpromise outcomes or imply government backing |
 | Use real, consented photography | Use stock photos of distressed patients |
 | Test at 360 px, 768 px, 1280 px and with keyboard only | Ship navigation that wraps or truncates at tablet widths |

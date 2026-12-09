@@ -90,6 +90,7 @@ docs/                     product, architecture, security, deployment, decisions
     - Mark roles, sites and figures as "proposed", "pending confirmation" or "illustrative".
     - No prices on the public site. Fees are versioned configuration, not constants.
     - Delivery packages are configurable 2-, 3- and 5-day options. Do not hardcode the old 3/2/1 days by facility level.
+    - Never use the word "pilot" on the website (D-39). Say "first phase", "initial implementation" or "phased".
 13. **No third-party trackers, CDNs or remote fonts** on the website, survey or platform pages.
 
 ## Development

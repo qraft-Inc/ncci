@@ -20,21 +20,21 @@ import {
 
 const learningPackages = defaultDeliveryPackages.filter((p) => p.kind === "learning_package" && p.active);
 const otherComponents = defaultDeliveryPackages.filter((p) => p.kind !== "learning_package" && p.active);
-const pilotLevels = institutionTypes.filter((t) => ["NRH", "RRH", "GH", "HC4", "HC3"].includes(t.code));
+const phaseOneLevels = institutionTypes.filter((t) => ["NRH", "RRH", "GH", "HC4", "HC3"].includes(t.code));
 // Knowledge Hub and Learning Academy are previews on this site (BRAND §9.8)
 const previewSystems = new Set(["B", "C"]);
 ---
 
 <BaseLayout
   title={branding.programmeName}
-  description="NCCI is a proposed five-year, technology-enabled programme to strengthen the wellbeing, safety, welfare, professional development and leadership of Uganda's healthcare workforce, beginning with a pilot across different levels of the health system."
+  description="NCCI is a proposed five-year, technology-enabled programme to strengthen the wellbeing, safety, welfare, professional development and leadership of Uganda's healthcare workforce, beginning with a first implementation phase across different levels of the health system."
   bareTitle
 >
   <!-- 1. Hero (BRAND §6.4) -->
   <section class="hero" aria-labelledby="hero-title">
     <div class="container hero__grid">
       <div>
-        <p class="eyebrow">{branding.status} &middot; Pilot-first implementation</p>
+        <p class="eyebrow">{branding.status} &middot; Phased implementation</p>
         <h1 id="hero-title">{branding.programmeName}</h1>
         <p class="hero__tagline">{branding.tagline}</p>
         <p class="lead">
@@ -52,7 +52,7 @@ const previewSystems = new Set(["B", "C"]);
           </div>
           <div class="fact">
             <dt>Approach</dt>
-            <dd>Pilot&#8209;first</dd>
+            <dd>Phased</dd>
           </div>
           <div class="fact">
             <dt>Operational pillars</dt>
@@ -71,7 +71,7 @@ const previewSystems = new Set(["B", "C"]);
 
         <p class="hero__disclaimer">
           NCCI is not a government department.
-          Institutional roles, pilot sites, funding and the use of any
+          Institutional roles, first-phase sites, funding and the use of any
           government branding are <StatusTag label="subject to the relevant authorisations" />.
           No funding commitment or government endorsement is assumed &mdash; see <a href="/about/#governance">governance</a>.
         </p>
@@ -283,31 +283,31 @@ const previewSystems = new Set(["B", "C"]);
     </div>
   </section>
 
-  <!-- 6. Pilot across levels of the health system (BRAND §6.7) -->
-  <section class="section section--dark on-dark" aria-labelledby="pilot-title">
+  <!-- 6. First phase across levels of the health system (BRAND §6.7, D-39) -->
+  <section class="section section--dark on-dark" aria-labelledby="first-phase-title">
     <div class="container">
       <div class="section-head">
         <div>
-          <h2 id="pilot-title">A pilot across levels of the health system</h2>
-          <p class="pilot-lead">
-            The proposed pilot spans different facility levels and geographic
+          <h2 id="first-phase-title">A first phase across levels of the health system</h2>
+          <p class="phase-lead">
+            The proposed first phase spans different facility levels and geographic
             contexts, to test feasibility, acceptability, cost and outcomes
             where conditions differ &mdash; not only where they are favourable.
           </p>
         </div>
       </div>
-      <ol class="levels" role="list" aria-label="Facility levels in the proposed pilot">
-        {pilotLevels.map((level, i) => (
+      <ol class="levels" role="list" aria-label="Facility levels in the proposed first phase">
+        {phaseOneLevels.map((level, i) => (
           <li>
             <span class="levels__num" aria-hidden="true">{i + 1}</span>
             <span class="levels__label">{level.name}</span>
           </li>
         ))}
       </ol>
-      <p class="pilot-note">
+      <p class="phase-note">
         Sites are candidates, not confirmed participants. Official names,
         jurisdiction, leadership approval and readiness are verified before
-        any invitation. See the <a href="/about/#pilot">pilot design</a>.
+        any invitation. See the <a href="/about/#first-phase">first-phase design</a>.
       </p>
     </div>
   </section>

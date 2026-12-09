@@ -50,7 +50,7 @@ export const programmeDocuments: readonly ProgrammeDocument[] = [
       "NCCI Learning Academy",
       "Knowledge & Documentation Hub",
       "SHHMU alignment and institutional governance",
-      "Pilot scope and implementation",
+      "First-phase scope and implementation",
       "Five-year implementation roadmap",
       "Monitoring, evaluation and learning",
       "Data governance, privacy and safeguarding",
