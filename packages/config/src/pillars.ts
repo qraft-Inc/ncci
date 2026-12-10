@@ -19,6 +19,14 @@ export type Pillar = {
   numeral: "I" | "II" | "III" | "IV";
   name: string;
   slug: string;
+  /** The lens each pillar looks through, e.g. "The person" (D-40). */
+  lens: string;
+  /** Short practical aim for the lens, e.g. "Live well" (D-40). */
+  lensAim: string;
+  /** Plain-language focus of the pillar (D-40). */
+  focus: string;
+  /** The question a health worker asks themself under this pillar (D-40). */
+  guidingQuestion: string;
   /** One-line "core response" from the Final Master Concept Note §1. */
   coreResponse: string;
   /** Objective from the Final Master Concept Note. */
@@ -38,6 +46,11 @@ export const pillars: readonly Pillar[] = [
     numeral: "I",
     name: "Wellbeing & Mental Resilience",
     slug: "wellbeing-and-mental-resilience",
+    lens: "The person",
+    lensAim: "Live well",
+    focus:
+      "Personal wellbeing: physical, intellectual, emotional, spiritual, social, influential, community and generational dimensions.",
+    guidingQuestion: "Am I well?",
     coreResponse: "Whole-person wellbeing, peer support and safe referral pathways.",
     objective:
       "Strengthen whole-person wellbeing, supportive relationships, early help-seeking and safe access to appropriate psychosocial services.",
@@ -64,6 +77,10 @@ export const pillars: readonly Pillar[] = [
     numeral: "II",
     name: "Decent Work & Social Protection",
     slug: "decent-work-and-social-protection",
+    lens: "The workplace",
+    lensAim: "Work well",
+    focus: "Safe, fair and supportive working conditions, employment rights and institutional obligations.",
+    guidingQuestion: "Is my work environment decent?",
     coreResponse:
       "Rights at work, social protection, social dialogue, dignity, occupational safety and sustainable work.",
     objective:
@@ -94,6 +111,10 @@ export const pillars: readonly Pillar[] = [
     numeral: "III",
     name: "Socio-Economic Wellbeing & Security",
     slug: "socio-economic-wellbeing-and-security",
+    lens: "The livelihood",
+    lensAim: "Live securely",
+    focus: "Financial capability, household welfare and long-term economic security.",
+    guidingQuestion: "Can I sustain myself and my household?",
     coreResponse: "Financial capability, welfare mechanisms and access to appropriate support.",
     objective:
       "Strengthen financial capability and practical welfare mechanisms while respecting workers' privacy and avoiding inappropriate financial advice or promises of benefits.",
@@ -119,6 +140,10 @@ export const pillars: readonly Pillar[] = [
     numeral: "IV",
     name: "Professional Growth, Leadership & Innovation",
     slug: "professional-growth-leadership-and-innovation",
+    lens: "The profession",
+    lensAim: "Grow professionally",
+    focus: "Professional relevance, productivity, leadership, digital skills and innovation.",
+    guidingQuestion: "Am I growing?",
     coreResponse:
       "Leadership, professional growth, CME, mentorship, digital capability, recognition and quality improvement innovation.",
     objective:

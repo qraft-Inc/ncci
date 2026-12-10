@@ -1,0 +1,17 @@
+---
+/**
+ * Pillar lens: the practical aim, plain-language focus and guiding question (D-40).
+ * Official pillar names stay as they are; this only explains them. Text from @ncci/config.
+ */
+import type { Pillar } from "@ncci/config";
+
+interface Props {
+  pillar: Pillar;
+}
+
+const { pillar } = Astro.props;
+---
+
+<p class="pillar-lens__aim">{pillar.lens} &mdash; {pillar.lensAim}</p>
+<p>{pillar.focus}</p>
+<p class="pillar-lens__question"><span class="sr-only">Guiding question: </span>&ldquo;{pillar.guidingQuestion}&rdquo;</p>

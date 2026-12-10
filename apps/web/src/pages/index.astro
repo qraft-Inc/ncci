@@ -6,6 +6,7 @@ import Icon, { type IconName } from "../components/Icon.astro";
 import ImageSlot from "../components/ImageSlot.astro";
 import PartnersSection from "../components/PartnersSection.astro";
 import PillarCircle from "../components/PillarCircle.astro";
+import PillarLens from "../components/PillarLens.astro";
 import StatusTag from "../components/StatusTag.astro";
 import { pillarIcons, systemIcons, componentIcons } from "../lib/icons";
 import { imageSlots } from "../lib/images";
@@ -164,7 +165,7 @@ const previewSystems = new Set(["B", "C"]);
             <h3 class="card__title">
               <a href={`/pillars/${pillar.slug}/`} class="card__link">{pillar.name}</a>
             </h3>
-            <p>{pillar.coreResponse}</p>
+            <PillarLens pillar={pillar} />
             <p class="card__foot" aria-hidden="true">
               <span class="card__more">Read more <Icon name="ArrowRight" size="sm" /></span>
             </p>

@@ -124,6 +124,16 @@ describe("SOT-10 branding", () => {
     expect(branding.partners.filter((p) => p.memberOf === "CEC").map((p) => p.code)).toEqual(["QRAFT", "TNU", "AFHIRI"]);
   });
 
+  it("explains each pillar through one lens and one guiding question (D-40)", () => {
+    expect(pillars.map((p) => [p.lens, p.lensAim, p.guidingQuestion])).toEqual([
+      ["The person", "Live well", "Am I well?"],
+      ["The workplace", "Work well", "Is my work environment decent?"],
+      ["The livelihood", "Live securely", "Can I sustain myself and my household?"],
+      ["The profession", "Grow professionally", "Am I growing?"],
+    ]);
+    for (const p of pillars) expect(p.focus.length, p.code).toBeGreaterThan(20);
+  });
+
   it("does not describe NCCI as a government body", () => {
     expect(JSON.stringify(branding)).not.toMatch(/Republic of Uganda/);
   });

@@ -33,6 +33,7 @@
 | H-03 | Resources page with the Master Concept Note PDF (D-37), self-hosted and checksum-tested | tested | `apps/web/test/site.test.ts` | Deployed after merge to `main` |
 | H-04 | Home-page "Prepared in consultation with" partners section (D-38) | tested | `apps/web/test/site.test.ts`, `packages/config/test/config.test.ts` | **Hidden** until partner authorisations are recorded (D-34) |
 | H-05 | Website wording: no "pilot" (D-39) | tested | `apps/web/test/site.test.ts` | Concept note PDF unchanged (D-37) |
+| H-06 | Pillar lenses and guiding questions on the website (D-40) | tested | `apps/web/test/site.test.ts`, `packages/config/test/config.test.ts` | Official names unchanged |
 
 ## Sprint 1 — Mbarara demonstration (M0)
 

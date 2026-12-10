@@ -1755,3 +1755,29 @@ textarea.input {
 .mb-8 {
   margin-bottom: var(--sp-8);
 }
+
+/* ---------- Pillar lens: aim, focus, guiding question (D-40) ---------- */
+.pillar-lens__aim {
+  margin: 0 0 var(--sp-2);
+  font-weight: 600;
+  color: var(--pillar-text);
+}
+.pillar-lens__label {
+  margin: var(--sp-3) 0 0;
+  font-size: var(--fs-eyebrow);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pillar-text);
+}
+.pillar-lens__question {
+  margin: var(--sp-3) 0 0;
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-style: italic;
+  color: var(--pillar-text);
+}
+.pillar-lens__question--lg {
+  margin-top: var(--sp-1);
+  font-size: var(--fs-h4);
+}

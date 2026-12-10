@@ -194,6 +194,18 @@ describe("brand governance rules (docs/BRAND.md §9, §10)", () => {
     }
   });
 
+  it("shows each pillar's lens and guiding question on the home page, the hub and its own page (D-40)", () => {
+    const enc = (t: string) => t.replace(/&/g, "&amp;");
+    for (const p of pillars) {
+      for (const suffix of ["dist/index.html", "dist/pillars/index.html", `dist/pillars/${p.slug}/index.html`]) {
+        const s = page(suffix).s;
+        expect(s, `${suffix} ${p.code}`).toContain(p.guidingQuestion);
+        expect(s, `${suffix} ${p.code}`).toContain(enc(p.focus));
+        expect(s, `${suffix} ${p.code}`).toContain(p.lensAim);
+      }
+    }
+  });
+
   it("never uses the word \"pilot\" on the website (D-39)", () => {
     for (const { f, s } of pages) expect(s.match(/pilot/gi), f).toBeNull();
     for (const f of files(DIST, [".css", ".js"])) expect(readFileSync(f, "utf8").match(/pilot/gi), f).toBeNull();

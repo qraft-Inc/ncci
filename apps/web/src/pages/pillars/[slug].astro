@@ -31,8 +31,8 @@ const slot = imageSlots[`pillar${pillar.code}` as keyof typeof imageSlots];
 <BaseLayout title={`Pillar ${pillar.numeral}: ${pillar.name}`} description={pillar.objective} pillar={pillar.number}>
   <PageHeader
     title={pillar.name}
-    lead={pillar.coreResponse}
-    eyebrow={`Pillar ${pillar.numeral}`}
+    lead={pillar.focus}
+    eyebrow={`Pillar ${pillar.numeral} · ${pillar.lens} — ${pillar.lensAim}`}
     pillar
     crumbs={[{ label: "Home", href: "/" }, { label: "The Four Pillars", href: "/pillars/" }, { label: pillar.name }]}
   >
@@ -51,6 +51,8 @@ const slot = imageSlots[`pillar${pillar.code}` as keyof typeof imageSlots];
           <span class="card__icon"><Icon name={pillarIcons[pillar.code]} size="lg" /></span>
           <p class="eyebrow">Pillar {pillar.numeral}</p>
           <p class="card__title">{pillar.name}</p>
+          <p class="pillar-lens__label">Guiding question</p>
+          <p class="pillar-lens__question pillar-lens__question--lg">&ldquo;{pillar.guidingQuestion}&rdquo;</p>
           <p>{pillar.coreResponse}</p>
         </div>
       </div>
